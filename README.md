@@ -1,0 +1,55 @@
+# TMF skills
+
+Free AI skills for Trial Master File work, from [TMFIndex](https://tmfindex.com). A skill is a folder of written steps, small scripts and reference data that teaches an AI assistant to do one job the same way every time. These skills use the skill format Claude reads (a folder with a SKILL.md file).
+
+They are built on the CDISC TMF Reference Model v3.3.1 and work offline: nothing you give them is sent anywhere by the scripts.
+
+| Skill | What it does | Download |
+|---|---|---|
+| [TMF Filing Coder](skills/tmf-filing-coder) | Give it a document name, file name or description; it returns the zone, section and artifact number from the Reference Model. Codes whole lists too. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/tmf-filing-coder.zip) |
+| [Acronym Explainer](skills/tmf-acronym-explainer) | Spells out clinical trial acronyms in plain words, with where the related records are filed. Explains every acronym in a pasted text. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/tmf-acronym-explainer.zip) |
+| [Index Mapper](skills/tmf-index-mapper) | Maps a sponsor's or CRO's own TMF index (Excel or CSV) onto the Reference Model and lists the gaps both ways. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/tmf-index-mapper.zip) |
+| [TMF QC Checker](skills/tmf-qc-checker) | Checks a document list or eTMF export for missing or impossible dates, unknown artifact numbers, likely misfiles, drafts and duplicates. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/tmf-qc-checker.zip) |
+| [Inspection Readiness Check](skills/tmf-inspection-readiness) | Finds Core artifacts with nothing filed for the trial, each country and each site at the study's stage, walks through a checklist by zone and writes a short gap report. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/tmf-inspection-readiness.zip) |
+| [E6(R3) Wording Updater](skills/ich-e6r3-wording) | Finds ICH E6(R2) wording in SOPs and TMF plans and suggests the E6(R3) terms, such as essential records and trial participant. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/ich-e6r3-wording.zip) |
+
+## Install
+
+**Claude (web, desktop and mobile apps).** Download the skill's zip. In Claude, open Plugins in the sidebar (or Customize > Skills), choose Add, then Upload, and pick the zip. "Code execution and file creation" needs to be on under Settings > Capabilities. Skills you add there also load in Claude Code when you sign in with the same account. See [Use skills in Claude](https://support.claude.com/en/articles/12512180-use-skills-in-claude).
+
+**Claude Code, by hand.** Unzip the skill into `~/.claude/skills/` (for you) or `.claude/skills/` inside a project, so that you have for example `~/.claude/skills/tmf-filing-coder/SKILL.md`.
+
+**Other assistants.** Each skill is a plain folder: `SKILL.md` holds the instructions, `scripts/` the Python scripts (standard library; reading Excel needs `openpyxl`) and `references/` the data. Any assistant that can read files and run Python can follow them.
+
+Then just ask, for example "Where does a DOA log go in the TMF?" or "QC this eTMF export".
+
+## Where the data comes from
+
+| File | Source | Label |
+|---|---|---|
+| `tmf_reference_model_v3.3.1.csv` | CDISC TMF Reference Model v3.3.1 (11 Aug 2023), all 250 artifacts. A Public Domain work, as stated in the model file. | From the model |
+| `record_finder.csv` | TMFIndex Record Finder: 586 everyday document names and what teams also call them, each pointed at an artifact. | AI-generated, not reviewed by a person |
+| `acronyms.csv` | TMFIndex Acronyms A–Z: 72 acronyms with plain-words meanings and filing links. | AI-generated, not reviewed by a person |
+| `checklist.md` (Inspection Readiness) | Written for this skill, using the model's zones. | AI-generated, not reviewed by a person |
+| `term_map.csv` (E6(R3) Wording) | Summary of the ICH E6(R3) guideline and the ACRP E6(R2) to E6(R3) comparison, with links in the skill. | AI-assisted summary; check against the guideline |
+
+## Please note
+
+- Results are a guide. Organisations adapt the Reference Model: file according to your own TMF plan.
+- These skills are not affiliated with or endorsed by CDISC, ICH or any regulator, and are not regulatory or legal advice.
+- The scripts run on your own computer or in your assistant's sandbox. Exports and indexes can contain personal data; follow your organisation's rules before sharing them with any AI assistant.
+
+## For maintainers
+
+The skills share one helper (`tools/common/tmf_lookup.py`) and the reference files in `tools/data/`. After changing either:
+
+```bash
+python3 -I tools/sync.py         # copy the shared files into each skill and rebuild dist/*.zip
+python3 -I tools/test_skills.py  # run every skill on the files in examples/
+```
+
+`tools/build_data.py` rebuilds `tools/data/` from TMFIndex's source files.
+
+Found a wrong filing link or a bug? Open an issue.
+
+MIT licence. The Reference Model data is a Public Domain work.

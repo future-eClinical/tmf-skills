@@ -1,0 +1,62 @@
+---
+name: tmf-qc-checker
+description: Run a quality check on a TMF document list or eTMF export (Excel or CSV) and report common problems such as missing or impossible dates, artifact numbers not in the TMF Reference Model, documents that look misfiled, drafts in the TMF, missing site or country, and duplicates. Use when someone shares an eTMF export, a filing tracker or a document list and asks for a QC, a health check, a misfile check or a list of what to fix.
+---
+
+# TMF QC Checker
+
+Checks every row of an eTMF export or document list against the CDISC TMF Reference Model v3.3.1 and a set of common QC rules. It writes an issue list and a short report.
+
+Bundled data, in `references/`:
+
+- `tmf_reference_model_v3.3.1.csv`: the model's 250 artifacts, with levels and dating conventions. Public Domain work.
+- `record_finder.csv`: everyday document names pointed at artifacts, from the TMFIndex Record Finder. Written with AI, not reviewed by a person; used to spot likely misfiles.
+
+## Steps
+
+1. Save the export in the working folder. Excel needs `openpyxl`; otherwise ask for a CSV.
+2. Run, from this skill's `scripts/` folder:
+
+   ```bash
+   python3 qc_check.py /path/to/export.xlsx --out study123
+   # options: --sheet NAME, --monthfirst (US dates like 03/04/2026 = 4 March),
+   #          --today YYYY-MM-DD, --num-col --doc-col --date-col --site-col
+   #          --country-col --status-col --version-col --filed-col --name-col
+   ```
+
+   The script prints the columns it used. Check them; if one is wrong, run again with the matching `--...-col` option. Dates like 03/04/2026 are read day first unless you pass `--monthfirst`; ask the person if you cannot tell.
+
+3. It writes `study123_issues.csv` (row, document, artifact, check, severity, detail) and `study123_report.md`.
+
+## The checks
+
+| Check | Severity | What it means |
+|---|---|---|
+| Artifact missing | High | No artifact number on the row |
+| Artifact format | Medium | The value is not zone.section.artifact |
+| Artifact not in model | Medium | The number is not in v3.3.1 (may be a company-specific artifact) |
+| Artifact name and number disagree | Medium | The artifact name column does not match the model's name for that number |
+| Possible misfile | High or Medium | The document name points clearly to a different artifact |
+| Date missing | High | No document date (the model's dating convention is shown) |
+| Date not valid | Medium | Unknown, partial or impossible date, or a format that is not recognised |
+| Date in the future | High | Document date after today |
+| Dated after filing | Medium | Document date after the upload or filing date |
+| Date implausible | Medium | Before 1990 |
+| Site missing / Country missing | Medium | Site-only or country-only artifact with no site or country |
+| Level | Low | A site is given for an artifact the model does not keep at site level |
+| Status not final | Medium | Draft, pending, rejected or in QC |
+| Name suggests a draft | Low | "draft", "tracked changes" or "copy of" in the name |
+| Possible duplicate | Medium | Same name, artifact, site, date and version as another row |
+
+## How to report
+
+1. Read the high-severity issues yourself, especially "Possible misfile": open the model definitions (grep `references/tmf_reference_model_v3.3.1.csv`) and drop any that are clearly fine. Say how many you dropped.
+2. Give a short summary: rows checked, rows with issues, the top three kinds of issue, and the first things to fix. Offer the issue list as an Excel file.
+3. Keep the tone neutral: these are points to check, not findings against anyone. Use "the model lists" or "the model's dating convention is", not "must".
+4. Exports can hold participant numbers, names of site staff and study codes. Do not repeat them in the summary beyond what is needed to find the row; refer to row numbers.
+
+## Limits
+
+The script reads the list, not the documents. It cannot check signatures, content, completeness against the study's expected document list, or whether a document is certified. For what should be there but is not, use the tmf-inspection-readiness skill. Results are a guide: "File according to your own TMF plan."
+
+Source: CDISC TMF Reference Model v3.3.1, https://www.cdisc.org/tmf. Skills from https://tmfindex.com (not affiliated with or endorsed by CDISC).

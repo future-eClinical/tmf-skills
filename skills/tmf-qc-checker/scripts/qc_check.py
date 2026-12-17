@@ -1,0 +1,169 @@
+"""QC check of a TMF document list or eTMF export against the TMF Reference Model v3.3.1.
+
+Usage:
+  python3 qc_check.py EXPORT.xlsx|csv [--sheet NAME] [--out PREFIX] [--monthfirst] [--today YYYY-MM-DD]
+  Column overrides: --num-col --doc-col --date-col --site-col --country-col --status-col --version-col --filed-col
+Writes PREFIX_issues.csv (one line per issue) and PREFIX_report.md (summary).
+"""
+import argparse, csv, datetime as dt, re
+from collections import Counter, defaultdict
+from tmf_lookup import Matcher, confidence, read_table, find_column, norm_num, tokens
+
+ap = argparse.ArgumentParser()
+ap.add_argument('export')
+ap.add_argument('--sheet')
+ap.add_argument('--out', default='qc')
+ap.add_argument('--monthfirst', action='store_true', help='read 03/04/2026 as 4 March (US style)')
+ap.add_argument('--today')
+for c in ('num', 'doc', 'date', 'site', 'country', 'status', 'version', 'filed', 'name'):
+    ap.add_argument(f'--{c}-col')
+a = ap.parse_args()
+
+rows = read_table(a.export, a.sheet)
+if not rows:
+    raise SystemExit('No rows found.')
+head = list(rows[0])
+col = {
+    'num': a.num_col or find_column(head, 'artifact #', 'artifact number', 'artifact no', 'artifact id', 'artifact code', 'tmf ref', 'ref model', 'artifact'),
+    'name': a.name_col or find_column(head, 'artifact name', 'artifact type', 'document type'),
+    'doc': a.doc_col or find_column(head, 'document name', 'document title', 'file name', 'filename', 'title', 'name', 'description'),
+    'date': a.date_col or find_column(head, 'document date', 'doc date', 'effective date', 'signature date', 'dated', 'date'),
+    'site': a.site_col or find_column(head, 'site', 'investigator'),
+    'country': a.country_col or find_column(head, 'country', 'region'),
+    'status': a.status_col or find_column(head, 'status', 'state', 'lifecycle'),
+    'version': a.version_col or find_column(head, 'version', 'ver'),
+    'filed': a.filed_col or find_column(head, 'upload', 'filed', 'created', 'received', 'added'),
+}
+if col['name'] == col['num']:
+    col['name'] = None
+if col['doc'] in (col['num'], col['name']):
+    col['doc'] = find_column([h for h in head if h not in (col['num'], col['name'])], 'name', 'title', 'file', 'description')
+if col['filed'] == col['date']:
+    col['filed'] = None
+print('Columns used:', ', '.join(f'{k}={v!r}' for k, v in col.items() if v))
+if not col['num']:
+    print('No artifact number column found: pass --num-col. Checks that need it are skipped.')
+
+today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
+MON = {m: i for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], 1)}
+
+
+def parse_date(s):
+    s = (s or '').strip()
+    if not s:
+        return None, ''
+    m = re.match(r'(\d{4})-(\d{1,2})-(\d{1,2})', s)
+    try:
+        if m:
+            return dt.date(*map(int, m.groups())), ''
+        m = re.match(r'(\d{1,2})[-/ .]([A-Za-z]{3})[A-Za-z]*[-/ .](\d{2,4})$', s)
+        if m:
+            y = int(m.group(3)); y += 2000 if y < 100 else 0
+            return dt.date(y, MON[m.group(2).lower()], int(m.group(1))), ''
+        m = re.match(r'(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$', s)
+        if m:
+            x, y_, yr = int(m.group(1)), int(m.group(2)), int(m.group(3)); yr += 2000 if yr < 100 else 0
+            d, mo = (y_, x) if a.monthfirst else (x, y_)
+            return dt.date(yr, mo, d), ''
+        if re.fullmatch(r'\d{5}(\.0)?', s):   # Excel serial number
+            return dt.date(1899, 12, 30) + dt.timedelta(days=int(float(s))), ''
+    except (ValueError, KeyError):
+        return None, 'not a real date'
+    if re.fullmatch(r'(?i)(unk|un|uk|n/?a|tbd|-+)', s) or re.search(r'(?i)\bUN[KK]\b|\bXX\b', s):
+        return None, 'unknown or partial date'
+    return None, 'date format not recognised'
+
+
+m = Matcher()
+issues = []
+
+
+def add(i, r, kind, sev, text):
+    issues.append({'row': i, 'document': (r.get(col['doc']) or '') if col['doc'] else '', 'artifact': (r.get(col['num']) or '') if col['num'] else '',
+                   'check': kind, 'severity': sev, 'detail': text})
+
+
+seen = defaultdict(list)
+for i, r in enumerate(rows, 1):
+    get = lambda k: (r.get(col[k]) or '').strip() if col[k] else ''
+    raw, doc = get('num'), get('doc')
+    num = norm_num(raw)
+    art = m.by_num.get(num) if num else None
+    # 1 artifact
+    if col['num']:
+        if not raw:
+            add(i, r, 'Artifact missing', 'High', 'No artifact number')
+        elif not num:
+            add(i, r, 'Artifact format', 'Medium', f'"{raw}" is not in the model format (zone.section.artifact)')
+        elif not art:
+            add(i, r, 'Artifact not in model', 'Medium', f'{num} is not an artifact in v3.3.1 (may be a company-specific artifact)')
+    # 2 filed in the wrong artifact?
+    text = ' '.join(x for x in (doc, get('name')) if x)
+    if art and doc:
+        allres = m.search(doc, 250)
+        res = allres[:3]
+        cf = confidence(res)
+        own = next((x['score'] for x in allres if x['artifact'] == num), 0)
+        if res and cf in ('high', 'medium') and res[0]['score'] >= 2.5 and own < res[0]['score'] - 0.5:
+            add(i, r, 'Possible misfile', 'High' if cf == 'high' else 'Medium', f"Filed in {num} {art['artifact_name']}; the document name points to {res[0]['artifact']} {res[0]['artifact_name']} (matched \"{res[0]['matched_text']}\")")
+    if art and get('name'):
+        nt, mt = set(tokens(get('name'))), set(tokens(art['artifact_name']))
+        if nt and not nt & mt and not any(set(tokens(x)) <= nt for x in art['sub_artifacts'].split(';') if x.strip()):
+            add(i, r, 'Artifact name and number disagree', 'Medium', f"Artifact name \"{get('name')}\" but {num} is {art['artifact_name']} in v3.3.1")
+    # 3 dates
+    if col['date']:
+        d, why = parse_date(get('date'))
+        if not get('date'):
+            add(i, r, 'Date missing', 'High', f"No document date{' (dating convention: ' + art['dating_convention'] + ')' if art and art['dating_convention'] else ''}")
+        elif not d:
+            add(i, r, 'Date not valid', 'Medium', f'"{get("date")}": {why}')
+        else:
+            if d > today:
+                add(i, r, 'Date in the future', 'High', f'{d.isoformat()} is after {today.isoformat()}')
+            if d.year < 1990:
+                add(i, r, 'Date implausible', 'Medium', f'{d.isoformat()} looks wrong')
+            f, _ = parse_date(get('filed'))
+            if f and d > f:
+                add(i, r, 'Dated after filing', 'Medium', f'Document date {d.isoformat()} is after the filing date {f.isoformat()}')
+    # 4 level
+    if art:
+        site, country = get('site'), get('country')
+        only_site = art['site_level'] and not art['trial_level'] and not art['country_level']
+        if col['site'] and only_site and not site:
+            add(i, r, 'Site missing', 'Medium', f"{num} is a site-level artifact but no site is given")
+        if col['site'] and site and not art['site_level']:
+            add(i, r, 'Level', 'Low', f"{num} is not a site-level artifact in the model but a site is given ({art['trial_level'] and 'Trial' or ''} {art['country_level'] and 'Country' or ''})".replace('  ', ' '))
+        if col['country'] and art['country_level'] and not art['trial_level'] and not art['site_level'] and not country:
+            add(i, r, 'Country missing', 'Medium', f'{num} is a country-level artifact but no country is given')
+    # 5 status
+    st = get('status').lower()
+    if st and re.search(r'draft|in progress|pending|rejected|returned|qc fail|query', st):
+        add(i, r, 'Status not final', 'Medium', f'Status is "{get("status")}"')
+    # 6 version or draft words in the name
+    if doc and re.search(r'(?i)\b(draft|track(ed)? changes|copy of|do not use)\b', doc):
+        add(i, r, 'Name suggests a draft', 'Low', 'The document name says draft, tracked changes or copy')
+    key = (re.sub(r'[^a-z0-9]', '', doc.lower()), num or raw, get('site').lower(), get('date'), get('version'))
+    if doc:
+        seen[key].append(i)
+
+for key, idx in seen.items():
+    if len(idx) > 1:
+        for i in idx:
+            add(i, rows[i - 1], 'Possible duplicate', 'Medium', 'Same name, artifact, site, date and version as row(s) ' + ', '.join(str(x) for x in idx if x != i))
+
+issues.sort(key=lambda x: (x['row'], x['check']))
+fields = ['row', 'document', 'artifact', 'check', 'severity', 'detail']
+with open(f'{a.out}_issues.csv', 'w', newline='', encoding='utf-8') as f:
+    w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(issues)
+by = Counter(x['check'] for x in issues)
+sev = Counter(x['severity'] for x in issues)
+bad_rows = len({x['row'] for x in issues})
+L = ['# TMF QC report', '', f'File: {a.export}. {len(rows)} rows checked on {today.isoformat()} against the TMF Reference Model v3.3.1.', '',
+     f'{bad_rows} rows ({bad_rows * 100 // max(1, len(rows))}%) have at least one issue. High: {sev["High"]}, Medium: {sev["Medium"]}, Low: {sev["Low"]}.', '',
+     '## Issues by check', '']
+L += [f'- {k}: {v}' for k, v in by.most_common()] or ['- None found']
+L += ['', '## First 50 high-severity issues', '']
+L += [f"- Row {x['row']}: {x['check']}. {x['detail']}" for x in [x for x in issues if x['severity'] == 'High'][:50]] or ['- None']
+L += ['', 'Checks not possible without a column: ' + (', '.join(k for k, v in col.items() if not v) or 'none'), '']
+open(f'{a.out}_report.md', 'w', encoding='utf-8').write('\n'.join(L))
+print(f'{len(rows)} rows, {len(issues)} issues on {bad_rows} rows. Wrote {a.out}_issues.csv and {a.out}_report.md')

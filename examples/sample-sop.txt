@@ -1,0 +1,4 @@
+1. Purpose: describe how essential documents are filed per ICH E6(R2) section 8, Essential Documents for the Conduct of a Clinical Trial.
+2. The CRA verifies source documents against the CRF for each trial subject. Subjects must sign consent. The subject's ID is the subject identification code.
+3. Changes are subject to QA review. The subject of this SOP is filing. Training covered subjects such as GCP.
+4. Oversight of the CRO is described in the contract with the CRO. Electronic trial data handling systems are validated.

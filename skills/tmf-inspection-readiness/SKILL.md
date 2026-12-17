@@ -1,0 +1,50 @@
+---
+name: tmf-inspection-readiness
+description: Prepare a TMF for a GCP inspection or audit. Checks an eTMF export against the Core artifacts of the TMF Reference Model v3.3.1 for the trial, each country and each site, based on the milestones the study has passed, then walks through a pre-inspection checklist by zone and writes a short gap report. Use when someone says an inspection or audit is coming, asks "is our TMF inspection ready", wants a TMF completeness or gap check, or wants a pre-inspection checklist.
+---
+
+# TMF Inspection Readiness
+
+Two parts: a gap check of what is filed, and a checklist conversation for what a list cannot show. The result is a short gap report.
+
+Bundled files:
+
+- `references/tmf_reference_model_v3.3.1.csv`: the model's 250 artifacts, with levels (trial, country, site) and the milestone by which each is expected. Public Domain work.
+- `references/checklist.md`: pre-inspection questions by zone. Written with AI, not reviewed by a person. Label it "AI-generated checklist".
+- `scripts/readiness.py`: the gap check.
+
+## Steps
+
+1. **Ask two things if you do not know them**: how far the study has got (start-up, active with sites open, after database lock, or closed with the clinical study report approved), and whether an export of the eTMF (with artifact number, and site and country if possible) is available.
+
+2. **Gap check** (when there is an export). From `scripts/`:
+
+   ```bash
+   python3 readiness.py /path/to/export.xlsx --stage active --out study123
+   # stages: startup, active, dblock, closed
+   # options: --include-recommended, --sheet, --num-col, --site-col, --country-col
+   ```
+
+   It lists Core artifacts with nothing filed at the trial level, for each country and for each site found in the export, for every milestone the study has passed. It lists separately the artifacts tied to "05 Significant Study Event" (only if that event happened) and those with no milestone in the model.
+
+   Writes `study123_gaps.csv` and `study123_gaps.md`.
+
+3. **Sense-check the gaps.** Many gaps are expected: an artifact your organisation files under another number, documents held only in the site file, or something that does not apply (no committee, no device). Ask the person about large groups before calling them gaps, and drop the ones that do not apply.
+
+4. **Checklist.** Go through `references/checklist.md` with the person, zone by zone, or in the order that matters most for the inspection (often Zone 05 Site Management for a site inspection, Zones 01, 03, 07 and 09 for a sponsor inspection). Keep it a conversation: a few questions at a time.
+
+5. **Write the gap report** (as a document or Markdown, whichever the person wants):
+   - Date, study stage, what was checked.
+   - Gaps by zone, with artifact number and where (trial, country, site).
+   - Checklist points answered No, with the evidence that is missing.
+   - Actions, with owner and target date if the person gives them.
+   - A line saying the report is a guide and the TMF plan and SOPs decide what is required.
+
+## Keep in mind
+
+- Use neutral wording: "nothing is filed under 05.02.04 for site 103", not "site 103 failed". Say "the model lists" rather than "must".
+- Do not predict the outcome of an inspection or claim the TMF is "inspection ready". Report what was checked and what was found.
+- Exports can contain participant numbers and staff names. Refer to sites and rows, not people.
+- For checks on dates, duplicates and misfiles row by row, use the tmf-qc-checker skill. For terminology under ICH E6(R3), use ich-e6r3-wording.
+
+Source: CDISC TMF Reference Model v3.3.1, https://www.cdisc.org/tmf. Skills from https://tmfindex.com (not affiliated with or endorsed by CDISC).
