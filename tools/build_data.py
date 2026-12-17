@@ -64,10 +64,10 @@ for t in acr['terms']:
         if n not in nums:
             sys.exit(f"Acronym {t['a']} points at unknown artifact {n}")
     ac.append({'acronym': t['a'], 'stands_for': clean(t['f']), 'category': t['c'],
-               'meaning': clean(t['d']), 'filed_in': ' '.join(t['tmf']), 'related': ' '.join(t['rel'])})
+               'meaning': clean(t['d']), 'filed_in': ' '.join(t['tmf']), 'related': ', '.join(t['rel'])})
 for t in acr.get('elsewhere', []):
     ac.append({'acronym': t['a'], 'stands_for': clean(t['f']), 'category': 'Other', 'meaning': '',
                'filed_in': '', 'related': ''})
 with open(out / 'acronyms.csv', 'w', newline='', encoding='utf-8') as f:
     w = csv.DictWriter(f, fieldnames=list(ac[0])); w.writeheader(); w.writerows(ac)
-print(len(rows), 'artifacts,', len(rf), 'Record Finder rows,', len(ac), 'acronyms')
+print(len(rows), 'artifacts,', len(rf), 'Record Finder rows,', len(acr['terms']), 'acronyms with meanings and', len(ac) - len(acr['terms']), 'spelled out only')

@@ -29,7 +29,7 @@ Then just ask, for example "Where does a DOA log go in the TMF?" or "QC this eTM
 |---|---|---|
 | `tmf_reference_model_v3.3.1.csv` | CDISC TMF Reference Model v3.3.1 (11 Aug 2023), all 250 artifacts. A Public Domain work, as stated in the model file. | From the model |
 | `record_finder.csv` | TMFIndex Record Finder: 586 everyday document names and what teams also call them, each pointed at an artifact. | AI-generated, not reviewed by a person |
-| `acronyms.csv` | TMFIndex Acronyms A–Z: 72 acronyms with plain-words meanings and filing links. | AI-generated, not reviewed by a person |
+| `acronyms.csv` | TMFIndex Acronyms A–Z: 109 acronyms with plain-words meanings (14 more spelled out only), and filing links where the Reference Model names the record. | AI-generated, not reviewed by a person |
 | `checklist.md` (Inspection Readiness) | Written for this skill, using the model's zones. | AI-generated, not reviewed by a person |
 | `term_map.csv` (E6(R3) Wording) | Summary of the ICH E6(R3) guideline and the ACRP E6(R2) to E6(R3) comparison, with links in the skill. | AI-assisted summary; check against the guideline |
 

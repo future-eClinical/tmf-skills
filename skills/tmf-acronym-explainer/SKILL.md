@@ -9,7 +9,7 @@ Spells out clinical trial acronyms, says what each one means in a sentence, and 
 
 Bundled data, in `references/`:
 
-- `acronyms.csv`: the TMFIndex Acronyms A–Z list (72 entries). The plain-words meanings and the "Filed in" links were written with AI and have not been reviewed by a person. Label them "AI-generated (TMFIndex Acronyms A–Z)".
+- `acronyms.csv`: the TMFIndex Acronyms A–Z list: 109 acronyms with meanings and 14 more spelled out only. "Filed in" links are given only where the TMF Reference Model names the record; many acronyms have none. The plain-words meanings and the links were written with AI and have not been reviewed by a person. Label them "AI-generated (TMFIndex Acronyms A–Z)".
 - `tmf_reference_model_v3.3.1.csv`: the model's 250 artifacts, used to name the artifact numbers. The model is a Public Domain work.
 
 ## How to use it

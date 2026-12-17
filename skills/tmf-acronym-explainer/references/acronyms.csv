@@ -1,66 +1,117 @@
 acronym,stands_for,category,meaning,filed_in,related
-ALCOA+,"Attributable, Legible, Contemporaneous, Original, Accurate (plus Complete, Consistent, Enduring, Available)",Quality and regulation,The checklist for good records. Inspectors use it to judge whether trial data and documents can be trusted.,,GCP TMF
-AxMP,Auxiliary Medicinal Product,Supplies and samples,"A medicine used in a trial as the protocol describes, such as a rescue or background drug, that is not the medicine being tested. The EU term that replaced NIMP.",06.05.01,IMP
+ALCOA+,"Attributable, Legible, Contemporaneous, Original, Accurate (plus Complete, Consistent, Enduring, Available)",Quality and regulation,The checklist for good records. Inspectors use it to judge whether trial data and documents can be trusted.,,"GCP, TMF"
+AxMP,Auxiliary Medicinal Product,Supplies and samples,"A medicine used in a trial as the protocol describes, such as a rescue or background drug, that is not the medicine being tested. The EU term that replaced NIMP.",,IMP
 CDA,Confidential Disclosure Agreement,Records,"An agreement signed before the protocol is shared, usually during site feasibility. Also called a CA or NDA.",05.01.02,PSV
-CDISC,Clinical Data Interchange Standards Consortium,Data and statistics,"The group behind the data standards regulators expect in submissions, such as SDTM and ADaM.",11.03.01,SDTM
-COV,Close-Out Visit,Trial conduct,"The monitor's last visit to a site, to check that everything is complete, reconciled and archived.",05.04.08,CRA IMV
-CRA,Clinical Research Associate,Roles and organisations,The monitor. Visits sites (or reviews remotely) to check that the trial follows the protocol and GCP and that data match the source.,05.04.03,IMV SDV MVR
-CRF,Case Report Form,Data and statistics,"The form, paper or electronic (eCRF), where the site records each participant's data that the protocol asks for.",02.01.07 10.02.02,EDC DMP
+CDISC,Clinical Data Interchange Standards Consortium,Data and statistics,"The group behind the data standards regulators expect in submissions, such as SDTM and ADaM.",,SDTM
+COV,Close-Out Visit,Trial conduct,"The monitor's last visit to a site, to check that everything is complete, reconciled and archived.",05.04.08,"CRA, IMV"
+CRA,Clinical Research Associate,Roles and organisations,The monitor. Visits sites (or reviews remotely) to check that the trial follows the protocol and GCP and that data match the source.,,"IMV, SDV, MVR"
+CRF,Case Report Form,Data and statistics,"The form, paper or electronic (eCRF), where the site records each participant's data that the protocol asks for.",02.01.07 10.02.02,"EDC, DMP"
 CRO,Contract Research Organisation,Roles and organisations,A company a sponsor hires to run some or all of a trial. The duties handed over are written down in a transfer of obligations.,01.01.19,
-CSR,Clinical Study Report,Records,"The full report of a finished trial's methods and results, written to the ICH E3 structure.",02.03.01,SAP DBL
+CSR,Clinical Study Report,Records,"The full report of a finished trial's methods and results, written to the ICH E3 structure.",02.03.01,"SAP, DBL"
 CSV,Computer System Validation,Quality and regulation,"Showing, with documents, that a computer system used in a trial does what it should, reliably. Increasingly done in a risk-based way (CSA).",10.04.03,UAT
-CTA,Clinical Trial Application,Quality and regulation,The request to a regulator to approve a trial. In the EU it is made in CTIS under the Clinical Trials Regulation.,03.01.01 03.01.02,CTIS IMPD
+CTA,Clinical Trial Application,Quality and regulation,The request to a regulator to approve a trial. In the EU it is made in CTIS under the Clinical Trials Regulation.,03.01.01,"CTIS, IMPD"
 CTA,Clinical Trial Agreement,Records,"The contract between the sponsor (or CRO) and the site or investigator, with budget and duties.",05.02.12,PI
-CTA,Clinical Trial Assistant,Roles and organisations,"The study team member who supports the CTM and CRAs: trackers, filing, TMF upkeep and meetings.",,CTM TMF
-CTIS,Clinical Trials Information System,Systems and technology,"The EU's single online portal for trial applications, approvals and public results under the Clinical Trials Regulation.",03.01.01 03.01.04,CTA
-CTM,Clinical Trial Manager,Roles and organisations,"Leads the trial's day-to-day running for the sponsor or CRO: timelines, sites, vendors and budget.",01.01.02,CRA CTA
-DBL,Database Lock,Data and statistics,The point when the trial database is closed to changes so the final analysis can start.,10.03.11,SAP CSR
+CTA,Clinical Trial Assistant,Roles and organisations,"The study team member who supports the CTM and CRAs: trackers, filing, TMF upkeep and meetings.",,"CTM, TMF"
+CTIS,Clinical Trials Information System,Systems and technology,"The EU's single online portal for trial applications, approvals and public results under the Clinical Trials Regulation.",,CTA
+CTM,Clinical Trial Manager,Roles and organisations,"Leads the trial's day-to-day running for the sponsor or CRO: timelines, sites, vendors and budget.",,"CRA, CTA"
+DBL,Database Lock,Data and statistics,The point when the trial database is closed to changes so the final analysis can start.,10.03.11,"SAP, CSR"
 DMC,Data Monitoring Committee,Roles and organisations,Independent experts who review unblinded data during a trial and advise whether it is safe to continue. Also DSMB or IDMC.,01.03.01 01.03.03,SAE
-DMP,Data Management Plan,Records,"Describes how trial data will be collected, cleaned, coded and locked.",10.01.01,CRF DBL
-DOA,Delegation of Authority log,Records,"The site's list of staff, the trial tasks the PI has delegated to each of them, with their signatures and dates. Also called the delegation log.",05.02.18,PI ISF
-eCOA,Electronic Clinical Outcome Assessment,Systems and technology,"Collects outcomes on a phone, tablet or website, from patients (ePRO), clinicians (ClinRO) or observers (ObsRO).",02.02.02,ePRO
-eConsent,Electronic Informed Consent,Systems and technology,"Informed consent given on a tablet or online, often with videos and quizzes to help understanding.",02.02.03,ICF
-EDC,Electronic Data Capture,Systems and technology,"The system where sites enter trial data into eCRFs, with built-in checks and queries.",10.03.02 10.03.05,CRF DBL
-eISF,Electronic Investigator Site File,Systems and technology,"The site's ISF kept in a system instead of binders, often with remote monitor access.",,ISF eTMF
-ePRO,Electronic Patient-Reported Outcome,Systems and technology,Questionnaires and diaries filled in by participants on a device. A type of eCOA.,02.02.01,eCOA
-eTMF,Electronic Trial Master File,Systems and technology,"The system that holds the TMF, usually organised by the TMF Reference Model.",01.01.01,TMF TMF RM
+DMP,Data Management Plan,Records,"Describes how trial data will be collected, cleaned, coded and locked.",10.01.01,"CRF, DBL"
+DOA,Delegation of Authority log,Records,"The site's list of staff, the trial tasks the PI has delegated to each of them, with their signatures and dates. Also called the delegation log.",05.02.18,"PI, ISF"
+eCOA,Electronic Clinical Outcome Assessment,Systems and technology,"Collects outcomes on a phone, tablet or website, from patients (ePRO), clinicians (ClinRO) or observers (ObsRO).",,ePRO
+eConsent,Electronic Informed Consent,Systems and technology,"Informed consent given on a tablet or online, often with videos and quizzes to help understanding.",,ICF
+EDC,Electronic Data Capture,Systems and technology,"The system where sites enter trial data into eCRFs, with built-in checks and queries.",10.04.03,"CRF, DBL"
+eISF,Electronic Investigator Site File,Systems and technology,"The site's ISF kept in a system instead of binders, often with remote monitor access.",,"ISF, eTMF"
+ePRO,Electronic Patient-Reported Outcome,Systems and technology,Questionnaires and diaries filled in by participants on a device. A type of eCOA.,,eCOA
+eTMF,Electronic Trial Master File,Systems and technology,"The system that holds the TMF, usually organised by the TMF Reference Model.",,"TMF, TMF RM"
 1572,Form FDA 1572 (Statement of Investigator),Records,"The form an investigator signs for a US IND trial, committing to follow the rules and listing sites, labs and sub-investigators.",05.02.08,PI
 GCP,Good Clinical Practice,Quality and regulation,"The international standard for running trials ethically and reliably, set out in ICH E6.",,ALCOA+
-IB,Investigator's Brochure,Records,"Everything known so far about the medicine being tested, for investigators. It holds the reference safety information.",02.01.01 05.02.01,SUSAR IMP
-ICF,Informed Consent Form,Records,"The document a participant reads and signs to join the trial, explaining purpose, risks and rights.",02.02.03,eConsent IRB
-IMP,Investigational Medicinal Product,Supplies and samples,"The medicine being tested, or used as comparator, in a trial. The US term is investigational product (IP).",06.01.01 06.01.05,IRT AxMP
-IMPD,Investigational Medicinal Product Dossier,Quality and regulation,"The quality, and sometimes safety, data on the IMP sent to EU regulators with the CTA.",03.01.01,CTA IMP
-IMV,Interim Monitoring Visit,Trial conduct,"A routine monitoring visit while the trial is running, on site or remote.",05.04.03 05.04.12,CRA MVR SDV
+IB,Investigator's Brochure,Records,"Everything known so far about the medicine being tested, for investigators. It holds the reference safety information.",02.01.01 05.02.01,"SUSAR, IMP"
+ICF,Informed Consent Form,Records,"The document a participant reads and signs to join the trial, explaining purpose, risks and rights.",02.02.03,"eConsent, IRB"
+IMP,Investigational Medicinal Product,Supplies and samples,"The medicine being tested, or used as comparator, in a trial. The US term is investigational product (IP).",06.01.01 06.01.05,"IRT, AxMP"
+IMPD,Investigational Medicinal Product Dossier,Quality and regulation,"The quality, and sometimes safety, data on the IMP sent to EU regulators with the CTA.",02.01.01,"CTA, IMP"
+IMV,Interim Monitoring Visit,Trial conduct,"A routine monitoring visit while the trial is running, on site or remote.",05.04.03 05.04.12,"CRA, MVR, SDV"
 IND,Investigational New Drug application,Quality and regulation,The US request to FDA to test a new drug in people.,03.01.01,1572
 IRB,Institutional Review Board,Quality and regulation,The committee that reviews a trial's ethics and protects participants. Called IEC or ethics committee (EC) outside the US.,04.01.01 04.01.02,ICF
-IRT,Interactive Response Technology,Systems and technology,Randomises participants and manages drug supply to sites. Also RTSM; older names IVRS and IWRS.,06.06.01 06.06.03,IMP UAT
-ISF,Investigator Site File,Records,"The site's half of the trial's essential documents, kept by the investigator.",,TMF eISF DOA
+IRT,Interactive Response Technology,Systems and technology,Randomises participants and manages drug supply to sites. Also RTSM; older names IVRS and IWRS.,06.06.01 06.06.03,"IMP, UAT"
+ISF,Investigator Site File,Records,"The site's half of the trial's essential documents, kept by the investigator.",,"TMF, eISF, DOA"
 MedDRA,Medical Dictionary for Regulatory Activities,Data and statistics,The standard dictionary for coding adverse events and medical history.,10.03.09,WHODrug
-MVR,Monitoring Visit Report,Records,"The CRA's report of what was checked and found at a monitoring visit, with follow-up actions.",05.04.03,IMV CRA
+MVR,Monitoring Visit Report,Records,"The CRA's report of what was checked and found at a monitoring visit, with follow-up actions.",05.04.03,"IMV, CRA"
 NTF,Note to File,Records,"A short signed note that explains a gap, mistake or decision in the files. Useful, but inspectors dislike too many.",01.01.15,TMF
-PD,Protocol Deviation,Trial conduct,Anything done differently from the protocol. Important ones can affect safety or data and must be reported.,05.04.06,CRA
-PI,Principal Investigator,Roles and organisations,The doctor responsible for the trial at a site. Can delegate tasks but not responsibility.,05.02.04,DOA Sub-I
-PSV,Pre-Study Visit,Trial conduct,A visit to check that a site can run the trial before it is selected. Also SQV (site qualification visit).,05.01.04 05.01.03,SIV CDA
-PV,Pharmacovigilance,Safety,"Collecting, assessing and reporting safety information on a medicine.",07.01.01,SAE SUSAR
-RBQM,Risk-Based Quality Management,Trial conduct,"Focusing trial oversight on what matters most for participant safety and reliable results, including central monitoring. Central to ICH E6(R3).",01.01.16 01.01.08,SDV GCP
+PD,Protocol Deviation,Trial conduct,Anything done differently from the protocol. Important ones can affect safety or data and must be reported.,05.04.06,"CRA, CAPA"
+PI,Principal Investigator,Roles and organisations,The doctor responsible for the trial at a site. Can delegate tasks but not responsibility.,05.02.04,"DOA, Sub-I"
+PSV,Pre-Study Visit,Trial conduct,A visit to check that a site can run the trial before it is selected. Also SQV (site qualification visit).,05.01.04,"SIV, CDA"
+PV,Pharmacovigilance,Safety,"Collecting, assessing and reporting safety information on a medicine.",,"SAE, SUSAR"
+RBQM,Risk-Based Quality Management,Trial conduct,"Focusing trial oversight on what matters most for participant safety and reliable results, including central monitoring. Central to ICH E6(R3).",,"SDV, GCP"
 SAE,Serious Adverse Event,Safety,"An adverse event that causes death, is life-threatening, needs or prolongs hospital care, causes lasting disability or is a birth defect. Sites report it to the sponsor fast, usually within 24 hours.",07.02.02 10.03.08,SUSAR
-SAP,Statistical Analysis Plan,Records,"How the trial's data will be analysed, fixed before database lock.",11.01.01,DBL CSR
-SDTM,Study Data Tabulation Model,Data and statistics,The CDISC standard layout for trial data sent to regulators. ADaM is its partner for analysis datasets.,11.03.01,CDISC
-SDV,Source Data Verification,Trial conduct,"Checking data in the CRF against the original records, such as hospital notes.",05.04.02,CRA RBQM
-SIV,Site Initiation Visit,Trial conduct,The visit that trains site staff on the protocol and systems before the first participant.,05.03.01 05.03.03,PSV
+SAP,Statistical Analysis Plan,Records,"How the trial's data will be analysed, fixed before database lock.",11.01.01,"DBL, CSR"
+SDTM,Study Data Tabulation Model,Data and statistics,The CDISC standard layout for trial data sent to regulators. ADaM is its partner for analysis datasets.,10.02.02,CDISC
+SDV,Source Data Verification,Trial conduct,"Checking data in the CRF against the original records, such as hospital notes.",05.04.02,"CRA, RBQM"
+SIV,Site Initiation Visit,Trial conduct,The visit that trains site staff on the protocol and systems before the first participant.,05.03.01,PSV
 SOP,Standard Operating Procedure,Quality and regulation,"A written, approved instruction for how a task is done the same way every time.",01.01.04,
-Sub-I,Sub-Investigator,Roles and organisations,A qualified person at the site who carries out trial tasks delegated by the PI.,05.02.05,PI DOA
-SUSAR,Suspected Unexpected Serious Adverse Reaction,Safety,A serious reaction that may be caused by the test medicine and is not described in the reference safety information. Reported to regulators on short deadlines.,07.02.01 05.04.09,SAE IB
-TMF,Trial Master File,Records,The essential documents that let anyone reconstruct how a trial was run. Inspectors read it first.,01.01.01,eTMF ISF TMF RM
-TMF RM,TMF Reference Model,Records,"The industry's shared list of TMF zones, sections and artifacts. TMFIndex lets you browse it.",,TMF eTMF
-UAT,User Acceptance Testing,Systems and technology,"Testing by the people who will use a system, such as an IRT or EDC build, before it goes live.",06.06.03 10.03.04,CSV IRT
+Sub-I,Sub-Investigator,Roles and organisations,A qualified person at the site who carries out trial tasks delegated by the PI.,05.02.05,"PI, DOA"
+SUSAR,Suspected Unexpected Serious Adverse Reaction,Safety,A serious reaction that may be caused by the test medicine and is not described in the reference safety information. Reported to regulators on short deadlines.,07.02.01 05.04.09,"SAE, IB"
+TMF,Trial Master File,Records,The essential documents that let anyone reconstruct how a trial was run. Inspectors read it first.,01.01.01,"eTMF, ISF, TMF RM"
+TMF RM,TMF Reference Model,Records,"The industry's shared list of TMF zones, sections and artifacts. TMFIndex lets you browse it.",,"TMF, eTMF"
+UAT,User Acceptance Testing,Systems and technology,"Testing by the people who will use a system, such as an IRT or EDC build, before it goes live.",06.06.03 10.03.05,"CSV, IRT"
 WHODrug,WHO Drug Dictionary,Data and statistics,The standard dictionary for coding the medicines participants take.,10.03.09,MedDRA
+ADaM,Analysis Data Model,Data and statistics,The CDISC standard for analysis datasets. Built from SDTM data and used to produce the tables in the clinical study report.,,"SDTM, CDISC, TLF"
+AESI,Adverse Event of Special Interest,Safety,"An adverse event the sponsor has named in advance for close watching, because of what is known about the medicine. Sites often report it as fast as an SAE.",07.02.04,SAE
+ASR,Annual Safety Report,Safety,The yearly safety report on a trial or medicine. In the EU and UK it now follows the DSUR format.,07.01.02,"DSUR, SUSAR"
+CDASH,Clinical Data Acquisition Standards Harmonization,Data and statistics,"The CDISC standard for how data are collected on CRFs, so they map cleanly to SDTM later.",,"CDISC, CRF, SDTM"
+CI,Coordinating Investigator,Roles and organisations,"In a multicentre trial, the investigator who coordinates the investigators across sites. In the UK the Chief Investigator holds overall responsibility.",05.02.20,PI
+CIOMS,Council for International Organizations of Medical Sciences,Safety,"Best known in trials for the CIOMS I form, the standard layout for reporting a single suspected adverse reaction, and CIOMS II line listings.",03.03.01 04.03.01 05.04.09,"SUSAR, ICSR"
+CIP,Clinical Investigation Plan,Records,"The medical device name for the protocol, from ISO 14155.",02.01.02,"IDE, SADE"
+CLIA,Clinical Laboratory Improvement Amendments,Quality and regulation,"The US certification for clinical laboratories. Its certificate, like CAP or ISO 15189, is kept for each lab used in the trial.",08.01.01,SOP
+CoA,Certificate of Analysis,Supplies and samples,The test results that show a batch of trial medicine meets its specification.,06.02.04,"QP, IMP"
+CoD,Certificate of Destruction,Supplies and samples,"Proof that unused or returned trial medicine was destroyed, with what, how much and when.",06.01.11,"IMP, DAL"
+CV,Curriculum Vitae,Records,"The signed and dated CV that shows each investigator, staff member or committee member is qualified for their trial role.",05.02.04 05.02.05 01.02.02,"PI, Sub-I"
+DAL,Drug Accountability Log,Supplies and samples,"The site's running record of trial medicine received, dispensed, returned and destroyed, per participant and batch.",06.01.05,"IMP, CoD"
+DCF,Data Clarification Form,Data and statistics,A query raised by data management to a site to check or correct a data point. In EDC it is usually an electronic query.,10.02.04,"EDC, CRF"
+DPA,Data Privacy Agreement,Records,"The agreement that sets out how personal data in the trial are protected and who is responsible, for example under GDPR.",05.02.11,"GDPR, PII, CTA"
+DSMB,Data and Safety Monitoring Board,Roles and organisations,Another name for the DMC: independent experts who review unblinded data during the trial. Also IDMC or DSMC. Their charter and outputs are filed.,01.03.01 01.03.03,DMC
+DTS,Data Transfer Specification,Data and statistics,"Describes the format and timing of data sent from a vendor, such as a central lab or eCOA provider, into the trial database.",10.03.06,"EDC, DMP"
+EC,Ethics Committee,Roles and organisations,"The committee that reviews a trial's ethics outside the US. Also IEC, REC (UK), HREC (Australia) or REB (Canada). The US name is IRB.",04.01.01 04.01.02,"IRB, ICF"
+eCRF,Electronic Case Report Form,Data and statistics,The CRF as screens in an EDC system. The annotated CRF shows how each field maps to the database.,02.01.07,"CRF, EDC"
+EOT,End of Trial notification,Trial conduct,"Telling the regulator and ethics committee that the trial has ended, early or as planned, within the deadline the rules set.",03.03.03 04.03.03,CTA
+FDF,Financial Disclosure Form,Records,"The form where investigators declare financial interests in the sponsor or product, needed for US FDA submissions.",05.02.10,"1572, PI"
+FUL,Follow-Up Letter,Records,"The letter the CRA sends the site after a monitoring visit, listing findings and actions. The model lists it with the monitoring visit report.",05.04.03 05.04.12,"MVR, IMV"
+FWA,Federalwide Assurance,Quality and regulation,"A US institution's commitment to the federal rules for protecting research participants, registered with OHRP.",,IRB
+HIPAA,Health Insurance Portability and Accountability Act,Quality and regulation,"The US privacy law. In trials, participants sign a HIPAA authorisation to release their health information, often with the consent form.",02.02.03,"ICF, PHI"
+ICSR,Individual Case Safety Report,Safety,A report of one suspected adverse reaction in one patient. Expedited SUSAR reports are ICSRs.,,"SUSAR, CIOMS"
+IDE,Investigational Device Exemption,Quality and regulation,The US approval to use an investigational medical device in a clinical study. The device equivalent of an IND.,03.01.01,"IND, CIP"
+IIS,Investigator-Initiated Study,Trial conduct,"A trial designed and run by an investigator, who acts as sponsor. Also IIT. The TMF Reference Model has a column showing which artifacts an IIS usually needs.",,"PI, TMF RM"
+IP,Investigational Product,Supplies and samples,The US and ICH term for the product being tested or used as comparator. The EU term is IMP.,06.01.01 06.01.05,"IMP, IRT"
+IWRS,Interactive Web Response System,Systems and technology,"An older name for IRT, run through a website. IVRS was the telephone version.",06.06.01,"IRT, UAT"
+KRI,Key Risk Indicator,Trial conduct,"A measure tracked across sites to spot risk early, such as query rates or deviation counts. Used in central monitoring.",,"RBQM, QTL"
+LAR,Legally Authorised Representative,Roles and organisations,A person allowed by law to consent for a participant who cannot consent themselves.,,ICF
+MOP,Manual of Procedures,Records,A study manual that explains in practice how to carry out the protocol at sites. Also study manual or operations manual.,01.01.05,SOP
+MSA,Master Services Agreement,Records,The umbrella contract with a vendor or CRO. Each piece of work is then ordered under it with a work order or SOW.,09.02.03,"SOW, CRO"
+MTA,Material Transfer Agreement,Records,An agreement covering the transfer of samples or other material between organisations.,03.02.02,CTA
+PIS,Patient Information Sheet,Records,The written information a participant reads before consenting. Often combined with the consent form (PICF). Also Subject Information Sheet.,02.02.04,"ICF, eConsent"
+QC,Quality Control,Quality and regulation,"Checks on records or work to find errors. TMF QC checks that the right documents are filed, complete and in the right place.",,"TMF, CAPA"
+QP,Qualified Person,Supplies and samples,The person in the EU and UK who certifies each batch of trial medicine before it can be released.,06.02.01,"CoA, IMP"
+QTL,Quality Tolerance Limit,Trial conduct,"A pre-set limit for a trial-wide measure, such as the rate of important deviations. Crossing it triggers a review.",,"KRI, RBQM"
+RBM,Risk-Based Monitoring,Trial conduct,"Monitoring focused on the highest risks, mixing central review with targeted on-site visits. Part of RBQM.",01.01.08,"RBQM, SDV"
+RSI,Reference Safety Information,Safety,"The list of expected side effects, in the IB or SmPC, used to decide whether a serious reaction is unexpected (a SUSAR).",07.01.01 05.02.01,"IB, SmPC, SUSAR"
+SADE,Serious Adverse Device Effect,Safety,A serious adverse event that is linked to a medical device in a device study.,,"SAE, CIP"
+SmPC,Summary of Product Characteristics,Records,The official information for an authorised medicine in the EU and UK. Used as the RSI when the trial medicine is already on the market.,02.01.11,"RSI, IB"
+SoA,Schedule of Assessments,Records,The table in the protocol showing which tests and procedures happen at each visit. Also schedule of events.,,CRF
+SOW,Scope of Work,Records,"Describes the services, timelines and budget for a piece of vendor work, usually ordered under an MSA. Also work order.",09.02.03,"MSA, CRO"
+SSV,Site Selection Visit,Trial conduct,A visit to check that a site can run the trial before it is chosen. Also SQV or PSV. The selection letter is filed with the report.,05.01.04 05.01.03,"PSV, SIV"
+TLF,"Tables, Listings and Figures",Data and statistics,The statistical outputs produced from the analysis datasets for the clinical study report.,11.03.10,"SAP, ADaM, CSR"
+ToRO,Transfer of Regulatory Obligations,Records,Records which sponsor duties have been handed to a CRO or vendor. Also transfer of obligations (TOO).,01.01.19,CRO
+USM,Urgent Safety Measure,Safety,"Action a sponsor or investigator takes at once to protect participants, before approval, and then reports to the regulator and ethics committee.",,SAE
+GDPR,General Data Protection Regulation,Quality and regulation,"The EU and UK law on personal data. In trials it shapes consent wording, data privacy agreements, and what personal data may sit in the TMF.",,"DPA, PII, ICF"
+PHI,Protected Health Information,Quality and regulation,"Health information that can identify a person, as defined by the US HIPAA law. Participants authorise its use, and it should be redacted from records filed in the TMF.",,"HIPAA, PII"
+PII,Personally Identifiable Information,Quality and regulation,"Any information that can identify a person, such as a name, date of birth or address. Keep it out of sponsor TMF records unless the record needs it, and redact it before filing.",,"PHI, GDPR, DPA"
+DSUR,Development Safety Update Report,Safety,"The yearly safety report on a medicine in development, sent to regulators and ethics committees (ICH E2F).",07.01.02,"ASR, SUSAR, IB"
+CAPA,Corrective and Preventive Action,Quality and regulation,"The fix for a problem found in an audit, inspection, QC review or deviation, plus the change that stops it happening again.",01.01.03,"QC, PD, SOP, CR"
+CR,Compliance Report,Quality and regulation,"A report showing how well the TMF meets its requirements, usually completeness, timeliness and quality measures taken from the eTMF.",,"TMF, eTMF, QC, CAPA"
 AE,Adverse Event,Other,,,
-CAPA,Corrective and Preventive Action,Other,,,
 CRC,Clinical Research Coordinator,Other,,,
 CTMS,Clinical Trial Management System,Other,,,
 DCT,Decentralised Clinical Trial,Other,,,
-DSUR,Development Safety Update Report,Other,,,
 EMA,European Medicines Agency,Other,,,
 EU CTR,EU Clinical Trials Regulation,Other,,,
 FDA,U.S. Food and Drug Administration,Other,,,
