@@ -8,6 +8,8 @@ pass --num-col / --name-col when the guess is wrong.
 """
 import argparse, csv, re
 from collections import Counter
+import pathlib as _pl, sys as _sys
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # so 'python3 -I' finds tmf_lookup
 from tmf_lookup import Matcher, confidence, read_table, find_column, norm_num, tokens
 
 ap = argparse.ArgumentParser()

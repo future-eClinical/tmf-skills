@@ -7,6 +7,8 @@ Writes PREFIX_issues.csv (one line per issue) and PREFIX_report.md (summary).
 """
 import argparse, csv, datetime as dt, re
 from collections import Counter, defaultdict
+import pathlib as _pl, sys as _sys
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # so 'python3 -I' finds tmf_lookup
 from tmf_lookup import Matcher, confidence, read_table, find_column, norm_num, tokens
 
 ap = argparse.ArgumentParser()

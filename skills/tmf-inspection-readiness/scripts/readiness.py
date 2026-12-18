@@ -13,6 +13,8 @@ Writes PREFIX_gaps.csv and PREFIX_gaps.md.
 """
 import argparse, csv
 from collections import defaultdict
+import pathlib as _pl, sys as _sys
+_sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # so 'python3 -I' finds tmf_lookup
 from tmf_lookup import load_model, read_table, find_column, norm_num
 
 STAGES = {'startup': {'01', '02'}, 'active': {'01', '02', '03', '04', '11'},
