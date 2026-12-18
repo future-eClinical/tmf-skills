@@ -107,6 +107,7 @@ PHI,Protected Health Information,Quality and regulation,"Health information that
 PII,Personally Identifiable Information,Quality and regulation,"Any information that can identify a person, such as a name, date of birth or address. Keep it out of sponsor TMF records unless the record needs it, and redact it before filing.",,"PHI, GDPR, DPA"
 DSUR,Development Safety Update Report,Safety,"The yearly safety report on a medicine in development, sent to regulators and ethics committees (ICH E2F).",07.01.02,"ASR, SUSAR, IB"
 CAPA,Corrective and Preventive Action,Quality and regulation,"The fix for a problem found in an audit, inspection, QC review or deviation, plus the change that stops it happening again.",01.01.03,"QC, PD, SOP, CR"
+CR,Compliance Report,Quality and regulation,"A report on how well the TMF meets its requirements, usually completeness, timeliness and quality measures from the eTMF. A house term rather than a standard acronym: in clinical research CR more often means change request or, at FDA, complete response.",,"TMF, eTMF, QC, CAPA"
 AE,Adverse Event,Other,,,
 CRC,Clinical Research Coordinator,Other,,,
 CTMS,Clinical Trial Management System,Other,,,
@@ -122,14 +123,14 @@ MHRA,Medicines and Healthcare products Regulatory Agency,Other,,,
 QMS,Quality Management System,Other,,,
 SMO,Site Management Organisation,Other,,,
 NIMP,Non-Investigational Medicinal Product,Supplies and samples,"A medicine used in a trial that is not the medicine being tested, such as a rescue or background drug. UK legal term (from 28 April 2026); the EU now says AxMP.",06.05.01,"AxMP, IMP"
-SM,Substantial Modification,Quality and regulation,"A change to an approved trial that needs approval before it is made. EU CTR term, and the UK term since 28 April 2026 (before that, substantial amendment).",03.01.01 04.01.01,"CTA, CTIS"
-SA,Substantial Amendment,Quality and regulation,"The older UK and EU Directive term for a change that needs approval. Now substantial modification in the EU and, since 28 April 2026, in the UK.",03.01.01 04.01.01,SM
-RFI,Request for Information,Quality and regulation,"Questions from a regulator or ethics committee during review of an application, which the sponsor must answer by a deadline.",03.01.01 04.01.01,"CTA, CTIS"
+SM,Substantial Modification,Quality and regulation,"A change to an approved trial that needs approval before it is made. EU CTR term, and the UK term since 28 April 2026 (before that, substantial amendment).",03.01.01,"CTA, CTIS"
+SA,Substantial Amendment,Quality and regulation,"The older UK and EU Directive term for a change that needs approval. Now substantial modification in the EU and, since 28 April 2026, in the UK.",03.01.01,SM
+RFI,Request for Information,Quality and regulation,"Questions from a regulator or ethics committee during review of an application, which the sponsor must answer by a deadline.",04.01.01,"CTA, CTIS"
 IEC,Independent Ethics Committee,Roles and organisations,The ICH term for the committee that reviews a trial to protect participants. Called IRB in the US and REC in the UK.,04.01.01,"IRB, EC"
-SI,Sub-Investigator,Roles and organisations,"A member of the site team, supervised by the PI, who does trial tasks delegated to them. SI can also mean site initiation; check the context.",05.02.05 05.02.18,"PI, Sub-I, SIV"
+SI,Sub-Investigator,Roles and organisations,"A member of the site team, supervised by the PI, who does trial tasks delegated to them. SI can also mean site initiation; check the context.",05.02.05,"PI, Sub-I, SIV"
 SI,Site Initiation,Trial conduct,The visit or meeting that trains the site and confirms it is ready to start. Also SIV. SI can also mean sub-investigator.,05.03.01,SIV
 ACT EU,Accelerating Clinical Trials in the EU,Quality and regulation,"A joint initiative of the European Commission, the heads of medicines agencies and EMA to make the EU a better place to run trials.",,"EMA, EU CTR"
 CTQ,Critical to Quality factors,Quality and regulation,"The parts of a trial that matter most for participant safety and reliable results, which ICH E8(R1) and E6(R3) ask teams to identify and protect.",,"RBQM, QTL"
-QA,Quality Assurance,Quality and regulation,"The planned checks, such as audits, that show trial work follows GCP, the protocol and SOPs.",01.01.03 01.01.14,"QC, CAPA"
+QA,Quality Assurance,Quality and regulation,"The planned checks, such as audits, that show trial work follows GCP, the protocol and SOPs.",,"QC, CAPA"
 GMP,Good Manufacturing Practice,Quality and regulation,"The rules for making and controlling medicines, including investigational ones.",06.02.03,"IMP, QP"
-SAR,Serious Adverse Reaction,Safety,"A serious adverse event that is thought to be caused by the medicine. If it is also unexpected, it is a SUSAR.",07.02.02,"SAE, SUSAR, RSI"
+SAR,Serious Adverse Reaction,Safety,"A serious adverse event that is thought to be caused by the medicine. If it is also unexpected, it is a SUSAR.",,"SAE, SUSAR, RSI"

@@ -1,5 +1,8 @@
 """Corrections from the expert review of December 2026, applied on top of TMFIndex's data.
 
+Filed in links follow TMFIndex's rule: a link only where the v3.3.1 artifact's own name,
+sub-artifact or definition names the record.
+
 The Record Finder and Acronyms A-Z rows come from TMFIndex (tools/build_data.py).
 Until the same corrections are made in TMFIndex itself, they are kept here so that
 a rebuild does not lose them. build_data.py applies them after it writes the CSVs.
@@ -74,29 +77,31 @@ ACRONYM_EDIT = {
         'meaning': 'The essential records that let anyone reconstruct how a trial was run and check it was run properly.'},
     ('TMF RM', 'TMF Reference Model'): {
         'meaning': "The CDISC TMF Reference Model: a shared list of TMF zones, sections and artifacts, maintained by CDISC."},
+    ('CR', 'Compliance Report'): {
+        'meaning': 'A report on how well the TMF meets its requirements, usually completeness, timeliness and quality measures from the eTMF. A house term rather than a standard acronym: in clinical research CR more often means change request or, at FDA, complete response.'},
     ('IIS', 'Investigator-Initiated Study'): {
         'meaning': 'A trial designed and run by an investigator, who acts as sponsor. Also IIT.'},
 }
-ACRONYM_REMOVE = {('CR', 'Compliance Report')}
+ACRONYM_REMOVE = set()
 ACRONYM_ADD = [
     {'acronym': 'NIMP', 'stands_for': 'Non-Investigational Medicinal Product', 'category': 'Supplies and samples',
      'meaning': 'A medicine used in a trial that is not the medicine being tested, such as a rescue or background drug. UK legal term (from 28 April 2026); the EU now says AxMP.',
      'filed_in': '06.05.01', 'related': 'AxMP, IMP'},
     {'acronym': 'SM', 'stands_for': 'Substantial Modification', 'category': 'Quality and regulation',
      'meaning': 'A change to an approved trial that needs approval before it is made. EU CTR term, and the UK term since 28 April 2026 (before that, substantial amendment).',
-     'filed_in': '03.01.01 04.01.01', 'related': 'CTA, CTIS'},
+     'filed_in': '03.01.01', 'related': 'CTA, CTIS'},
     {'acronym': 'SA', 'stands_for': 'Substantial Amendment', 'category': 'Quality and regulation',
      'meaning': 'The older UK and EU Directive term for a change that needs approval. Now substantial modification in the EU and, since 28 April 2026, in the UK.',
-     'filed_in': '03.01.01 04.01.01', 'related': 'SM'},
+     'filed_in': '03.01.01', 'related': 'SM'},
     {'acronym': 'RFI', 'stands_for': 'Request for Information', 'category': 'Quality and regulation',
      'meaning': 'Questions from a regulator or ethics committee during review of an application, which the sponsor must answer by a deadline.',
-     'filed_in': '03.01.01 04.01.01', 'related': 'CTA, CTIS'},
+     'filed_in': '04.01.01', 'related': 'CTA, CTIS'},
     {'acronym': 'IEC', 'stands_for': 'Independent Ethics Committee', 'category': 'Roles and organisations',
      'meaning': 'The ICH term for the committee that reviews a trial to protect participants. Called IRB in the US and REC in the UK.',
      'filed_in': '04.01.01', 'related': 'IRB, EC'},
     {'acronym': 'SI', 'stands_for': 'Sub-Investigator', 'category': 'Roles and organisations',
      'meaning': 'A member of the site team, supervised by the PI, who does trial tasks delegated to them. SI can also mean site initiation; check the context.',
-     'filed_in': '05.02.05 05.02.18', 'related': 'PI, Sub-I, SIV'},
+     'filed_in': '05.02.05', 'related': 'PI, Sub-I, SIV'},
     {'acronym': 'SI', 'stands_for': 'Site Initiation', 'category': 'Trial conduct',
      'meaning': 'The visit or meeting that trains the site and confirms it is ready to start. Also SIV. SI can also mean sub-investigator.',
      'filed_in': '05.03.01', 'related': 'SIV'},
@@ -108,13 +113,13 @@ ACRONYM_ADD = [
      'filed_in': '', 'related': 'RBQM, QTL'},
     {'acronym': 'QA', 'stands_for': 'Quality Assurance', 'category': 'Quality and regulation',
      'meaning': 'The planned checks, such as audits, that show trial work follows GCP, the protocol and SOPs.',
-     'filed_in': '01.01.03 01.01.14', 'related': 'QC, CAPA'},
+     'filed_in': '', 'related': 'QC, CAPA'},
     {'acronym': 'GMP', 'stands_for': 'Good Manufacturing Practice', 'category': 'Quality and regulation',
      'meaning': 'The rules for making and controlling medicines, including investigational ones.',
      'filed_in': '06.02.03', 'related': 'IMP, QP'},
     {'acronym': 'SAR', 'stands_for': 'Serious Adverse Reaction', 'category': 'Safety',
      'meaning': 'A serious adverse event that is thought to be caused by the medicine. If it is also unexpected, it is a SUSAR.',
-     'filed_in': '07.02.02', 'related': 'SAE, SUSAR, RSI'},
+     'filed_in': '', 'related': 'SAE, SUSAR, RSI'},
 ]
 
 
