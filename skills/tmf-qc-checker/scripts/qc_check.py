@@ -17,7 +17,7 @@ ap.add_argument('--sheet')
 ap.add_argument('--out', default='qc')
 ap.add_argument('--monthfirst', action='store_true', help='read 03/04/2026 as 4 March (US style)')
 ap.add_argument('--today')
-for c in ('num', 'doc', 'date', 'site', 'country', 'status', 'version', 'filed', 'name'):
+for c in ('num', 'doc', 'date', 'site', 'country', 'status', 'version', 'filed', 'name', 'id'):
     ap.add_argument(f'--{c}-col')
 a = ap.parse_args()
 
@@ -35,18 +35,51 @@ col = {
     'status': a.status_col or find_column(head, 'status', 'state', 'lifecycle'),
     'version': a.version_col or find_column(head, 'version', 'ver'),
     'filed': a.filed_col or find_column(head, 'upload', 'filed', 'created', 'received', 'added'),
+    'id': a.id_col or find_column(head, 'doc id', 'document id', 'document number', 'document no', 'doc number', 'uid', 'record id'),
 }
+NOT_DOC_DATE = re.compile(r'(?i)upload|created|filed|received|expir|added|modified|review')
+date_warning = ''
+if col['date'] and not a.date_col and NOT_DOC_DATE.search(col['date']):
+    date_warning = (f"No document-date column found (\"{col['date']}\" is not a document date). "
+                    'Date checks were not run; pass --date-col if the export has one.')
+    col['date'] = None
 if col['name'] == col['num']:
     col['name'] = None
 if col['doc'] in (col['num'], col['name']):
     col['doc'] = find_column([h for h in head if h not in (col['num'], col['name'])], 'name', 'title', 'file', 'description')
-if col['filed'] == col['date']:
+if col['filed'] and col['filed'] == col['date']:
     col['filed'] = None
 print('Columns used:', ', '.join(f'{k}={v!r}' for k, v in col.items() if v))
 if not col['num']:
     print('No artifact number column found: pass --num-col. Checks that need it are skipped.')
 
+if date_warning:
+    print(date_warning)
 today = dt.date.fromisoformat(a.today) if a.today else dt.date.today()
+
+
+def century(y):
+    """Two-digit years: up to next year's two digits is 20xx, anything later is 19xx."""
+    if y >= 100:
+        return y
+    return 2000 + y if y <= today.year % 100 + 1 else 1900 + y
+
+
+def day_order(values):
+    """Look at all dd/mm or mm/dd dates in the date columns and decide which way round they are."""
+    first = second = False
+    for v in values:
+        m = re.match(r'\s*(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}\s*$', v or '')
+        if m:
+            first |= int(m.group(1)) > 12
+            second |= int(m.group(2)) > 12
+    if first and second:
+        return 'mixed'
+    if second:
+        return 'monthfirst'
+    if first:
+        return 'dayfirst'
+    return 'unknown'
 MON = {m: i for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'], 1)}
 
 
@@ -54,17 +87,17 @@ def parse_date(s):
     s = (s or '').strip()
     if not s:
         return None, ''
-    m = re.match(r'(\d{4})-(\d{1,2})-(\d{1,2})', s)
+    m = re.match(r'(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})', s)
     try:
         if m:
             return dt.date(*map(int, m.groups())), ''
         m = re.match(r'(\d{1,2})[-/ .]([A-Za-z]{3})[A-Za-z]*[-/ .](\d{2,4})$', s)
         if m:
-            y = int(m.group(3)); y += 2000 if y < 100 else 0
+            y = century(int(m.group(3)))
             return dt.date(y, MON[m.group(2).lower()], int(m.group(1))), ''
         m = re.match(r'(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$', s)
         if m:
-            x, y_, yr = int(m.group(1)), int(m.group(2)), int(m.group(3)); yr += 2000 if yr < 100 else 0
+            x, y_, yr = int(m.group(1)), int(m.group(2)), century(int(m.group(3)))
             d, mo = (y_, x) if a.monthfirst else (x, y_)
             return dt.date(yr, mo, d), ''
         if re.fullmatch(r'\d{5}(\.0)?', s):   # Excel serial number
@@ -76,12 +109,26 @@ def parse_date(s):
     return None, 'date format not recognised'
 
 
+dates_seen = [(r.get(col[k]) or '') for r in rows for k in ('date', 'filed') if col[k]]
+order = day_order(dates_seen)
+order_note = ''
+if order == 'mixed':
+    order_note = 'The date columns mix day-first and month-first dates (both 13/01 and 01/13 style). Check them by hand; dates were read ' + ('month-first.' if a.monthfirst else 'day-first.')
+elif order == 'monthfirst' and not a.monthfirst:
+    order_note = 'Some dates only make sense month-first (US style, like 01/13/2026). Run again with --monthfirst.'
+elif order == 'dayfirst' and a.monthfirst:
+    order_note = 'Some dates only make sense day-first (like 13/01/2026), but --monthfirst was given. Check the option.'
+elif order == 'unknown' and any(re.match(r'\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}\s*$', v) for v in dates_seen):
+    order_note = 'Dates such as 03/04/2026 are ambiguous; they were read ' + ('month-first (4 March is 03/04).' if a.monthfirst else 'day-first (3 April is 03/04).') + ' Confirm with the person.'
+if order_note:
+    print('Dates:', order_note)
+
 m = Matcher()
 issues = []
 
 
 def add(i, r, kind, sev, text):
-    issues.append({'row': i, 'document': (r.get(col['doc']) or '') if col['doc'] else '', 'artifact': (r.get(col['num']) or '') if col['num'] else '',
+    issues.append({'row': r.get('_sheet_row', i), 'doc_id': (r.get(col['id']) or '') if col['id'] else '', 'document': (r.get(col['doc']) or '') if col['doc'] else '', 'artifact': (r.get(col['num']) or '') if col['num'] else '',
                    'check': kind, 'severity': sev, 'detail': text})
 
 
@@ -104,7 +151,7 @@ for i, r in enumerate(rows, 1):
     if art and doc:
         allres = m.search(doc, 250)
         res = allres[:3]
-        cf = confidence(res)
+        cf = confidence(res, doc)
         own = next((x['score'] for x in allres if x['artifact'] == num), 0)
         if res and cf in ('high', 'medium') and res[0]['score'] >= 2.5 and own < res[0]['score'] - 0.5:
             add(i, r, 'Possible misfile', 'High' if cf == 'high' else 'Medium', f"Filed in {num} {art['artifact_name']}; the document name points to {res[0]['artifact']} {res[0]['artifact_name']} (matched \"{res[0]['matched_text']}\")")
@@ -120,12 +167,16 @@ for i, r in enumerate(rows, 1):
         elif not d:
             add(i, r, 'Date not valid', 'Medium', f'"{get("date")}": {why}')
         else:
+            effective = bool(art and art['dating_convention'] == 'Effective Date')
             if d > today:
-                add(i, r, 'Date in the future', 'High', f'{d.isoformat()} is after {today.isoformat()}')
+                if effective:
+                    add(i, r, 'Date in the future', 'Low', f'{d.isoformat()} is after {today.isoformat()}; the model dates {num} by Effective Date, so check it is the intended effective date')
+                else:
+                    add(i, r, 'Date in the future', 'High', f'{d.isoformat()} is after {today.isoformat()}')
             if d.year < 1990:
                 add(i, r, 'Date implausible', 'Medium', f'{d.isoformat()} looks wrong')
             f, _ = parse_date(get('filed'))
-            if f and d > f:
+            if f and d > f + dt.timedelta(days=1) and not effective:   # one day's grace for time zones
                 add(i, r, 'Dated after filing', 'Medium', f'Document date {d.isoformat()} is after the filing date {f.isoformat()}')
     # 4 level
     if art:
@@ -139,11 +190,11 @@ for i, r in enumerate(rows, 1):
             add(i, r, 'Country missing', 'Medium', f'{num} is a country-level artifact but no country is given')
     # 5 status
     st = get('status').lower()
-    if st and re.search(r'draft|in progress|pending|rejected|returned|qc fail|query', st):
+    if st and re.search(r'draft|in progress|pending|awaiting|in review|under review|in qc|qc fail|rejected|returned|quer(y|ied)|unclassified|indexing', st):
         add(i, r, 'Status not final', 'Medium', f'Status is "{get("status")}"')
     # 6 version or draft words in the name
-    if doc and re.search(r'(?i)\b(draft|track(ed)? changes|copy of|do not use)\b', doc):
-        add(i, r, 'Name suggests a draft', 'Low', 'The document name says draft, tracked changes or copy')
+    if doc and re.search(r'(?i)\b(draft|track(ed)? changes|copy of|do not use)\b', doc) and not re.search(r'(?i)certified', doc):
+        add(i, r, 'Name suggests a draft or working copy', 'Low', 'The document name says draft, tracked changes, copy or do not use')
     key = (re.sub(r'[^a-z0-9]', '', doc.lower()), num or raw, get('site').lower(), get('date'), get('version'))
     if doc:
         seen[key].append(i)
@@ -151,17 +202,20 @@ for i, r in enumerate(rows, 1):
 for key, idx in seen.items():
     if len(idx) > 1:
         for i in idx:
-            add(i, rows[i - 1], 'Possible duplicate', 'Medium', 'Same name, artifact, site, date and version as row(s) ' + ', '.join(str(x) for x in idx if x != i))
+            add(i, rows[i - 1], 'Possible duplicate', 'Medium', 'Same name, artifact, site, date and version as row(s) ' + ', '.join(str(rows[x - 1].get('_sheet_row', x)) for x in idx if x != i))
 
 issues.sort(key=lambda x: (x['row'], x['check']))
-fields = ['row', 'document', 'artifact', 'check', 'severity', 'detail']
+fields = ['row', 'doc_id', 'document', 'artifact', 'check', 'severity', 'detail']
 with open(f'{a.out}_issues.csv', 'w', newline='', encoding='utf-8') as f:
     w = csv.DictWriter(f, fieldnames=fields); w.writeheader(); w.writerows(issues)
 by = Counter(x['check'] for x in issues)
 sev = Counter(x['severity'] for x in issues)
 bad_rows = len({x['row'] for x in issues})
 L = ['# TMF QC report', '', f'File: {a.export}. {len(rows)} rows checked on {today.isoformat()} against the TMF Reference Model v3.3.1.', '',
-     f'{bad_rows} rows ({bad_rows * 100 // max(1, len(rows))}%) have at least one issue. High: {sev["High"]}, Medium: {sev["Medium"]}, Low: {sev["Low"]}.', '',
+     f'{bad_rows} rows ({bad_rows * 100 // max(1, len(rows))}%) have at least one issue. High: {sev["High"]}, Medium: {sev["Medium"]}, Low: {sev["Low"]}.',
+     'Row numbers are the rows as they appear in the spreadsheet. This is a first pass for a person to review, not the QC record.', '']
+L += [f'**Dates:** {x}' for x in (date_warning, order_note) if x]
+L += ['',
      '## Issues by check', '']
 L += [f'- {k}: {v}' for k, v in by.most_common()] or ['- None found']
 L += ['', '## First 50 high-severity issues', '']

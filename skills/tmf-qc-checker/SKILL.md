@@ -21,12 +21,14 @@ Bundled data, in `references/`:
    python3 qc_check.py /path/to/export.xlsx --out study123
    # options: --sheet NAME, --monthfirst (US dates like 03/04/2026 = 4 March),
    #          --today YYYY-MM-DD, --num-col --doc-col --date-col --site-col
-   #          --country-col --status-col --version-col --filed-col --name-col
+   #          --country-col --status-col --version-col --filed-col --name-col --id-col
    ```
 
-   The script prints the columns it used. Check them; if one is wrong, run again with the matching `--...-col` option. Dates like 03/04/2026 are read day first unless you pass `--monthfirst`; ask the person if you cannot tell.
+   The script prints the columns it used. Check them; if one is wrong, run again with the matching `--...-col` option. An upload, created or expiry date is never used as the document date: if there is no document-date column, the date checks are skipped and the report says so.
 
-3. It writes `study123_issues.csv` (row, document, artifact, check, severity, detail) and `study123_report.md`.
+   Dates like 03/04/2026 are read day first unless you pass `--monthfirst`. The script looks at all the dates: if some only make sense month-first (01/13/2026) or the columns mix both, it says so. If it reports the dates as ambiguous, ask the person which way round they are.
+
+3. It writes `study123_issues.csv` (spreadsheet row, document ID if there is one, document, artifact, check, severity, detail) and `study123_report.md`. Row numbers are the rows as the person sees them in Excel.
 
 ## The checks
 
@@ -38,14 +40,14 @@ Bundled data, in `references/`:
 | Artifact name and number disagree | Medium | The artifact name column does not match the model's name for that number |
 | Possible misfile | High or Medium | The document name points clearly to a different artifact |
 | Date missing | High | No document date (the model's dating convention is shown) |
-| Date not valid | Medium | Unknown, partial or impossible date, or a format that is not recognised |
-| Date in the future | High | Document date after today |
-| Dated after filing | Medium | Document date after the upload or filing date |
+| Date not valid | Medium | Unknown, partial or impossible date, or a format that is not recognised. Two-digit years up to next year are read as 20xx, later ones as 19xx (a CV dated 95 is 1995) |
+| Date in the future | High (Low for artifacts the model dates by Effective Date, such as insurance and normal ranges) | Document date after today |
+| Dated after filing | Medium | Document date more than a day after the upload or filing date (not checked for Effective Date artifacts) |
 | Date implausible | Medium | Before 1990 |
 | Site missing / Country missing | Medium | Site-only or country-only artifact with no site or country |
 | Level | Low | A site is given for an artifact the model does not keep at site level |
-| Status not final | Medium | Draft, pending, rejected or in QC |
-| Name suggests a draft | Low | "draft", "tracked changes" or "copy of" in the name |
+| Status not final | Medium | Status says draft, in progress, pending, awaiting, in review, under review, in QC, QC fail, rejected, returned, query or queried, unclassified or indexing |
+| Name suggests a draft or working copy | Low | "draft", "tracked changes", "copy of" or "do not use" in the name. Names with "certified" (certified copies) are not flagged |
 | Possible duplicate | Medium | Same name, artifact, site, date and version as another row |
 
 ## How to report
@@ -53,7 +55,8 @@ Bundled data, in `references/`:
 1. Read the high-severity issues yourself, especially "Possible misfile": open the model definitions (grep `references/tmf_reference_model_v3.3.1.csv`) and drop any that are clearly fine. Say how many you dropped.
 2. Give a short summary: rows checked, rows with issues, the top three kinds of issue, and the first things to fix. Offer the issue list as an Excel file.
 3. Keep the tone neutral: these are points to check, not findings against anyone. Use "the model lists" or "the model's dating convention is", not "must".
-4. Exports can hold participant numbers, names of site staff and study codes. Do not repeat them in the summary beyond what is needed to find the row; refer to row numbers.
+4. Exports can hold participant numbers, names of site staff and study codes. Do not repeat them in the summary beyond what is needed to find the row; refer to row numbers and document IDs.
+5. Say that this is a first pass for a person to review. It is not the QC record and it is not a validated QC tool.
 
 ## Limits
 

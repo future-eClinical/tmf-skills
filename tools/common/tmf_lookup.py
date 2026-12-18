@@ -245,17 +245,26 @@ def read_table(path, sheet=None):
             raise SystemExit('Reading Excel needs openpyxl (pip install openpyxl), or save the sheet as CSV.')
         wb = openpyxl.load_workbook(p, read_only=True, data_only=True)
         ws = wb[sheet] if sheet else wb.worksheets[0]
-        raw = [[('' if c is None else str(c)).strip() for c in row] for row in ws.iter_rows(values_only=True)]
-        raw = [r for r in raw if any(r)]
-        h = header_row(raw)
-        head = [c or f'Column {i + 1}' for i, c in enumerate(raw[h])]
-        return [dict(zip(head, r + [''] * (len(head) - len(r)))) for r in raw[h + 1:]]
+        raw = [(n, [('' if c is None else str(c)).strip() for c in row]) for n, row in enumerate(ws.iter_rows(values_only=True), 1)]
+        return _rows(raw)
     text = p.read_text(encoding='utf-8-sig', errors='replace')
     dialect = csv.Sniffer().sniff(text[:5000], delimiters=',;\t|') if text.strip() else csv.excel
-    raw = [r for r in csv.reader(text.splitlines(), dialect) if any(c.strip() for c in r)]
+    raw = [(n, [c.strip() for c in r]) for n, r in enumerate(csv.reader(text.splitlines(), dialect), 1)]
+    return _rows(raw)
+
+
+def _rows(numbered):
+    """Rows as dicts. Each dict also has '_sheet_row': the row number a person sees in Excel."""
+    numbered = [(n, r) for n, r in numbered if any(r)]
+    raw = [r for _, r in numbered]
     h = header_row(raw)
-    head = [c.strip() or f'Column {i + 1}' for i, c in enumerate(raw[h])]
-    return [dict(zip(head, [c.strip() for c in r] + [''] * (len(head) - len(r)))) for r in raw[h + 1:]]
+    head = [c or f'Column {i + 1}' for i, c in enumerate(raw[h])]
+    out = []
+    for n, r in numbered[h + 1:]:
+        d = dict(zip(head, r + [''] * (len(head) - len(r))))
+        d['_sheet_row'] = n
+        out.append(d)
+    return out
 
 
 def header_row(raw):
@@ -269,7 +278,7 @@ def header_row(raw):
 
 def find_column(head, *hints):
     """First column whose name contains one of the hints (case-insensitive)."""
-    low = {h: h.lower() for h in head}
+    low = {h: h.lower() for h in head if not h.startswith('_')}
     for hint in hints:
         for h, l in low.items():
             if hint in l:

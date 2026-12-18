@@ -67,7 +67,7 @@ for i, r in enumerate(rows, 1):
     num = norm_num(raw)
     # The level (Site, Country, Trial) helps pick the zone for generic artifacts.
     res = m.search(f'{name} {level}' if level else name, 3) if name else []
-    rec = {'row': i, 'your_number': raw, 'your_name': name, 'your_level': level, 'model_artifact': '', 'model_name': '',
+    rec = {'row': r.get('_sheet_row', i), 'your_number': raw, 'your_name': name, 'your_level': level, 'model_artifact': '', 'model_name': '',
            'core_or_recommended': '', 'match': '', 'also_maps_to': '', 'note': '', 'other_candidates': '',
            'decision': '', 'final_artifact': '', 'reviewer': '', 'date': '', 'rationale': ''}
     notes = []
