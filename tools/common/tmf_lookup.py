@@ -38,7 +38,7 @@ ABBR = {
     'lab': 'laboratory', 'nr': 'normal ranges', 'temp': 'temperature', 'qa': 'quality assurance',
     'pd': 'protocol deviation', 'tor': 'transfer of obligations',
     'sub': 'subject', 'pt': 'participant', 'recr': 'recruitment', 'ins': 'insurance',
-    'hrec': 'ethics committee', 'subinvestigator': 'sub investigator',
+    'hrec': 'ethics committee', 'subinvestigator': 'subinvestigator',
 }
 # Abbreviations with more than one common meaning. A result that relies on one
 # of them is never given high confidence, and the note is shown with it.
@@ -84,7 +84,7 @@ def prepare(text):
     """Rewrite a few multi-word abbreviations before splitting into words."""
     t = text or ''
     t = re.sub(r'(?i)\bpk\s*[/&-]\s*pd\b', 'pharmacokinetic pharmacodynamic', t)
-    t = re.sub(r'(?i)\bsub[- ]?i\b', 'subinvestigator', t)
+    t = re.sub(r'(?i)\bsub[- ]?(?:i|investigators?)\b', 'subinvestigator', t)
     return t
 # Words in file names that say nothing about the document type.
 NOISE = {
