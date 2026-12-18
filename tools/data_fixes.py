@@ -43,19 +43,19 @@ FINDER_ADD = [
     {'everyday_name': 'Ethics submission cover letter', 'also_called': 'EC cover letter, IRB cover letter, REC cover letter, IEC cover letter',
      'artifact': '04.01.01', 'sub_artifact': 'IRB or IEC Submission', 'how_sure': 'Usual',
      'why': 'A cover letter sent with an ethics submission is part of that submission; regulatory cover letters go to 03.01.01.',
-     'topic': 'Ethics'},
+     'topic': 'Regulatory and ethics'},
     {'everyday_name': 'Sponsor or CRO staff GCP certificate', 'also_called': 'CRA GCP certificate, CTM GCP certificate, monitor GCP certificate',
      'artifact': '01.04.04', 'sub_artifact': 'Trial Team Training Certificate', 'how_sure': 'Varies',
      'why': "Usually not filed in the trial TMF: the model's 01.04.04 says each person's general training belongs in the company learning system. File here only if the TMF plan asks for it.",
-     'topic': 'Training'},
+     'topic': 'Staff, CVs and training'},
     {'everyday_name': 'CRA or study team EDC training certificate', 'also_called': 'CRA protocol training, monitor EDC training, study team system training',
      'artifact': '01.04.04', 'sub_artifact': 'Trial Team Training Certificate', 'how_sure': 'Usual',
      'why': "The model's 01.04.04 covers study-specific training of the sponsor or CRO trial team, including EDC training. Site staff training is 05.03.03.",
-     'topic': 'Training'},
+     'topic': 'Staff, CVs and training'},
     {'everyday_name': 'Audit report', 'also_called': 'Internal audit report, vendor audit report, site audit report',
      'artifact': '01.01.14', 'sub_artifact': 'Audit Certificate', 'how_sure': 'Varies',
      'why': "Most organisations keep audit reports outside the TMF; the TMF holds the audit certificate (01.01.14), which the model says does not contain the report. Follow your SOP.",
-     'topic': 'Quality'},
+     'topic': 'Communications, meetings and TMF oversight'},
 ]
 
 # Acronyms -----------------------------------------------------------------
