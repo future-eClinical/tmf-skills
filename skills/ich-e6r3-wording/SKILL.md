@@ -59,9 +59,9 @@ Bundled files:
 | US (FDA) | Final guidance Sep 2025 | Final guidance Dec 2026. Guidance is not binding; FDA regulations still say "subject" |
 | UK (MHRA) | The ICH GCP principles are a legal requirement from 28 Apr 2026; the annexes are guidance to have due regard to | As for Annex 1 |
 | Canada | Implemented 1 Apr 2026 | Check Health Canada's notice |
-| Japan | Planned within fiscal year 2026 (to 31 Mar 2027) | Check PMDA |
+| Japan | Not confirmed from an official notice; check PMDA and MHLW | Check PMDA |
 
-Dates change: check the person's own region before quoting one.
+Dates change: check the person's own region before quoting one. Sources: ICH (consolidated guideline above), EMA E6 page, FDA guidance pages for E6(R3) and E6(R3) Annex 2, Health Canada notice of 17 Oct 2025, MHRA guidance on compliance with ICH E6 GCP in the UK.
 
 ## Keep in mind
 
