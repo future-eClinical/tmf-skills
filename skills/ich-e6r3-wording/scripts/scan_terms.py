@@ -3,7 +3,9 @@
 Usage:
   python3 scan_terms.py FILE.docx|.txt|.md [--out PREFIX] [--apply]
   --apply   for .txt/.md only: also write PREFIX_updated.<ext> with the 'replace' rules applied
-            ('review' rules are listed but never changed automatically)
+            ('review' rules are listed but never changed automatically). Sentences that quote or cite
+            a law or guideline (Regulation, Article, CFR, Directive, E6(R2), section numbers), or that
+            have a 'review' match, are left unchanged and listed in PREFIX_skipped.csv for a person.
 Writes PREFIX_terms.csv and prints a summary.
 """
 import argparse, csv, pathlib, re, zipfile
@@ -74,12 +76,28 @@ print(f'{len(paras)} paragraphs, {len(hits)} matches: {rep} to replace, {len(hit
 if a.apply:
     if p.suffix.lower() == '.docx':
         raise SystemExit('--apply works on .txt and .md only. For Word files, make the changes with tracked changes.')
-    out = []
-    for text in paras:
-        for r in RULES:
-            if r['action'] == 'replace':
-                text = r['rx'].sub(lambda m, r=r: keep_case(m.group(0), r['e6r3_wording']), text)
-        out.append(text)
+    CITATION = re.compile(r'(?i)\bregulation\b|\barticle\b|\bart\.\s*\d|\bCFR\b|\bdirective\b|E6\s*\(R2\)|\bsection\s+\d|\bGDPR\b|["“”]')
+    review = [r for r in RULES if r['action'] == 'review']
+    out, skipped = [], []
+    for n, text in enumerate(paras, 1):
+        parts = re.split(r'(?<=[.!?])(\s+)', text)   # sentences, keeping the spaces between them
+        for k in range(0, len(parts), 2):
+            sent = parts[k]
+            changed = sent
+            for r in RULES:
+                if r['action'] == 'replace':
+                    changed = r['rx'].sub(lambda m, r=r: keep_case(m.group(0), r['e6r3_wording']), changed)
+            if changed != sent and (CITATION.search(sent) or any(r['rx'].search(sent) for r in review)):
+                skipped.append({'paragraph': n, 'sentence': sent.strip(), 'would_become': changed.strip(),
+                                'why': 'quotes or cites a law or guideline' if CITATION.search(sent) else 'has a review match'})
+                continue
+            parts[k] = changed
+        out.append(''.join(parts))
     dest = pathlib.Path(f'{a.out}_updated{p.suffix}')
     dest.write_text('\n'.join(out) + '\n', encoding='utf-8')
     print('Wrote', dest)
+    if skipped:
+        with open(f'{a.out}_skipped.csv', 'w', newline='', encoding='utf-8') as f:
+            w = csv.DictWriter(f, fieldnames=['paragraph', 'sentence', 'would_become', 'why'])
+            w.writeheader(); w.writerows(skipped)
+        print(f'{len(skipped)} sentences left unchanged for a person to check. Wrote {a.out}_skipped.csv')

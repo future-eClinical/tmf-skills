@@ -44,16 +44,30 @@ if a.all:
         print(show(t))
 elif a.text:
     text = pathlib.Path(a.text).read_text(encoding='utf-8', errors='replace')
-    found = sorted(set(re.findall(r'\b(?:[A-Z][A-Za-z0-9+&/-]*[A-Z0-9+]|[A-Z]{2,})\b', text)), key=str.lower)
-    found = [w for w in found if sum(c.isupper() for c in w) >= 2]
-    found = [w + '+' if w + '+' in text and key(w + '+') in BY else w for w in found]
-    known = [w for w in found if key(w) in BY]
-    unknown = [w for w in found if key(w) not in BY]
-    for w in known:
-        for t in BY[key(w)]:
+    # 1. Every acronym in the list, as a whole word, longest first (finds eCRF, 1572, TMF RM, EU CTR).
+    known, rest = [], text
+    for ac in sorted({t['acronym'] for t in TERMS}, key=len, reverse=True):
+        pat = r'(?<![A-Za-z0-9])' + re.escape(ac) + r'(?![A-Za-z0-9+])'
+        if re.search(pat, rest):
+            known.append(ac)
+            rest = re.sub(pat, ' ', rest)
+    # 2. Other words that look like acronyms, reported as unknown.
+    found = sorted(set(re.findall(r'\b(?:[A-Z][A-Za-z0-9+&/-]*[A-Z0-9+]|[A-Z]{2,})\b', rest)), key=str.lower)
+    unknown = [w for w in found if sum(c.isupper() for c in w) >= 2 and key(w) not in BY]
+    for ac in sorted(known, key=str.lower):
+        hits = BY[key(ac)]
+        if len(hits) > 1:
+            print(f'{ac} has {len(hits)} meanings; pick the one that fits the text:')
+        for t in hits:
             print(show(t))
     print('\nNot in the list (explain from context or ask):', ', '.join(unknown) or 'none')
 else:
     for w in a.terms:
         hits = BY.get(key(w))
-        print(show(hits[0]) if hits else f'{w}: not in the list')
+        if not hits:
+            print(f'{w}: not in the list')
+            continue
+        if len(hits) > 1:
+            print(f'{w} has {len(hits)} meanings; pick the one that fits the context, or ask:')
+        for t in hits:
+            print(show(t))

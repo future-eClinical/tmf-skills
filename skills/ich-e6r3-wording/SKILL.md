@@ -22,15 +22,18 @@ Bundled files:
    python3 scripts/scan_terms.py notes.md --out notes --apply     # .txt/.md: also writes a copy with the 'replace' rules applied
    ```
 
+   With `--apply`, sentences that quote or cite a law or guideline, or that also have a `review` match, are left unchanged and listed in `notes_skipped.csv`.
+
    `sop012_terms.csv` lists every match: paragraph, text found, suggestion, action, the sentence around it and a note.
 
 3. Go through the matches:
    - `replace`: the change is safe in almost every sentence. Still read the sentence.
-   - `review`: read the sentence and decide. Leave "subject to", "subject matter" and topics; keep "CRO" where it names the kind of company; keep "contract" where the legal documents use that word; only change "CRF" to "data acquisition tool" where all data collection tools are meant.
+   - `review`: read the sentence and decide. Leave "subject to", "subject matter", topics and "data subject" (GDPR); keep "CRO" where it names the company or where US regulations or a contract use it; keep "contract" where the legal documents use that word; keep "case report form", which is still an E6(R3) term.
+   - Never change quoted legal text or citations. EU CTR Articles 57 and 58 and Directive 2005/28/EC still say "essential documents", and a citation of E6(R2) should keep the E6(R2) title.
 4. Give the result the way the person wants it:
    - a table of changes (paragraph, current text, proposed text, reason), or
    - a revised document. For Word files, make the edits with tracked changes so the document owner can accept them; do not overwrite the original.
-5. Mention anything the terms alone do not cover. E6(R3) also changed the approach (risk proportionality, quality by design, data governance, oversight of service providers), and an SOP may need new content, not just new words. Point these out; do not write new procedure content unless asked.
+5. Mention anything the terms alone do not cover. E6(R3) also changed the approach: critical to quality factors and risk proportionality, quality by design, data governance, sponsor oversight of service providers, computerised systems validation proportionate to risk, remote and electronic consent, and (Annex 2) decentralised and pragmatic elements and real-world data. An SOP may need new content, not just new words. Point these out; do not write new procedure content unless asked.
 
 ## Key changes (from the sources below)
 
@@ -39,13 +42,26 @@ Bundled files:
 | Subject, trial subject | Trial participant |
 | Subject identification code | Trial participant identification code |
 | Essential documents (section 8) | Essential records (Appendix C, "Essential records for the conduct of a Clinical Trial") |
-| Source documents and data | Source records and data |
-| Contract research organisation (CRO) | Service provider (covers CROs and other parties) |
+| Source data; source documents (two glossary terms) | Source records (one term covering documents and data) |
+| Source document verification | Source data verification (and source data review), section 3.11.4 |
+| Contract research organisation (CRO) | Service provider, the broader term. The glossary keeps CRO as a cross-reference |
 | Contract (glossary) | Agreement |
 | Electronic trial data handling systems | Computerised systems |
+| Case report form (CRF) | Unchanged: still an E6(R3) term. "Data acquisition tools" is the wider term for all ways of collecting data |
 | (new) | Data acquisition tool, metadata, data integrity, signature, assent, reference safety information |
 
-Dates: in the EU, the principles and Annex 1 apply from 23 July 2025 and Annex 2 from 15 January 2027 (EMA). Check the date for the person's own region; it varies.
+## Where E6(R3) applies (status checked 18 December 2026)
+
+| Region | Principles and Annex 1 | Annex 2 |
+|---|---|---|
+| ICH | Final (Step 4) 6 Jan 2025 | Final (Step 4) 3 Jun 2026; consolidated E6(R3) published 16 Jun 2026 |
+| EU (EMA) | Effective 23 Jul 2025 | Effective 15 Jan 2027. Legal basis: sponsors and investigators take appropriate account of ICH guidelines (EU CTR Article 47) |
+| US (FDA) | Final guidance Sep 2025 | Final guidance Dec 2026. Guidance is not binding; FDA regulations still say "subject" |
+| UK (MHRA) | The ICH GCP principles are a legal requirement from 28 Apr 2026; the annexes are guidance to have due regard to | As for Annex 1 |
+| Canada | Implemented 1 Apr 2026 | Check Health Canada's notice |
+| Japan | Not confirmed from an official notice; check PMDA and MHLW | Check PMDA |
+
+Dates change: check the person's own region before quoting one. Sources: ICH (consolidated guideline above), EMA E6 page, FDA guidance pages for E6(R3) and E6(R3) Annex 2, Health Canada notice of 17 Oct 2025, MHRA guidance on compliance with ICH E6 GCP in the UK.
 
 ## Keep in mind
 
@@ -53,9 +69,15 @@ Dates: in the EU, the principles and Annex 1 apply from 23 July 2025 and Annex 2
 - Quote the guideline only briefly and give the section number.
 - For filing questions under the new terms, use the tmf-filing-coder skill.
 
-## Sources (checked 17 December 2026)
+## Version and status
 
-- ICH E6(R3) Guideline for good clinical practice, Step 5, EMA: https://www.ema.europa.eu/en/documents/scientific-guideline/ich-e6r3-guideline-good-clinical-practice-step-5_en.pdf
-- ACRP, ICH E6(R2) to ICH E6(R3) comparison (28 Jan 2025): https://acrpnet.org/wp-content/uploads/2025/01/ICH-E6R2-to-ICH-E6R3-Comparison-01.28.25.pdf
+- Output is a first pass to help a person, not a validated tool. The term map is an AI-assisted summary; check it against the guideline.
+- Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
+
+## Sources (checked 18 December 2026)
+
+- ICH E6(R3) consolidated guideline, Step 4 (16 Jun 2026), the primary source: https://database.ich.org/sites/default/files/ICH%20E6%28R3%29_Step4_FinalConsolidatedGuideline_2026_0616_.pdf
+- EMA, ICH E6 Good clinical practice (Step 5 versions and EU dates): https://www.ema.europa.eu/en/scientific-guidelines/ich-e6-good-clinical-practice
+- ACRP, ICH E6(R2) to ICH E6(R3) comparison (28 Jan 2025), secondary, for orientation only: https://acrpnet.org/wp-content/uploads/2025/01/ICH-E6R2-to-ICH-E6R3-Comparison-01.28.25.pdf
 
 Skills from https://tmfindex.com. Not affiliated with or endorsed by ICH, EMA or CDISC. Not regulatory or legal advice.

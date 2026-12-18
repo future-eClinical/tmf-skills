@@ -71,3 +71,9 @@ for t in acr.get('elsewhere', []):
 with open(out / 'acronyms.csv', 'w', newline='', encoding='utf-8') as f:
     w = csv.DictWriter(f, fieldnames=list(ac[0])); w.writeheader(); w.writerows(ac)
 print(len(rows), 'artifacts,', len(rf), 'Record Finder rows,', len(acr['terms']), 'acronyms with meanings and', len(ac) - len(acr['terms']), 'spelled out only')
+
+# Corrections from the expert review, kept until TMFIndex has the same fixes.
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+import data_fixes  # noqa: E402
+data_fixes.apply_all()
+print('Applied the corrections in tools/data_fixes.py')

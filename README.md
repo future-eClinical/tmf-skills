@@ -2,7 +2,7 @@
 
 Free AI skills for Trial Master File work, from [TMFIndex](https://tmfindex.com). A skill is a folder of written steps, small scripts and reference data that teaches an AI assistant to do one job the same way every time. These skills use the skill format Claude reads (a folder with a SKILL.md file).
 
-They are built on the CDISC TMF Reference Model v3.3.1 and work offline: nothing you give them is sent anywhere by the scripts.
+They are built on the CDISC TMF Reference Model v3.3.1 (still CDISC's current release in December 2026; CDISC plans a new TMF Standard Model in 2027) and work offline: nothing you give them is sent anywhere by the scripts.
 
 | Skill | What it does | Download |
 |---|---|---|
@@ -28,14 +28,14 @@ Then just ask, for example "Where does a DOA log go in the TMF?" or "QC this eTM
 | File | Source | Label |
 |---|---|---|
 | `tmf_reference_model_v3.3.1.csv` | CDISC TMF Reference Model v3.3.1 (11 Aug 2023), all 250 artifacts. A Public Domain work, as stated in the model file. | From the model |
-| `record_finder.csv` | TMFIndex Record Finder: 586 everyday document names and what teams also call them, each pointed at an artifact. | AI-generated, not reviewed by a person |
-| `acronyms.csv` | TMFIndex Acronyms A–Z: 109 acronyms with plain-words meanings (14 more spelled out only), and filing links where the Reference Model names the record. | AI-generated, not reviewed by a person |
+| `record_finder.csv` | TMFIndex Record Finder: 590 everyday document names and what teams also call them, each pointed at an artifact. | AI-generated, not reviewed by a person |
+| `acronyms.csv` | TMFIndex Acronyms A–Z: 121 acronyms with plain-words meanings (14 more spelled out only), and filing links where the Reference Model names the record. | AI-generated, not reviewed by a person |
 | `checklist.md` (Inspection Readiness) | Written for this skill, using the model's zones. | AI-generated, not reviewed by a person |
 | `term_map.csv` (E6(R3) Wording) | Summary of the ICH E6(R3) guideline and the ACRP E6(R2) to E6(R3) comparison, with links in the skill. | AI-assisted summary; check against the guideline |
 
 ## Please note
 
-- Results are a guide. Organisations adapt the Reference Model: file according to your own TMF plan.
+- Results are a guide and a first pass for a person to review. The skills are not validated tools, and their output is not the filing, QC or inspection record. Organisations adapt the Reference Model: file according to your own TMF plan.
 - These skills are not affiliated with or endorsed by CDISC, ICH or any regulator, and are not regulatory or legal advice.
 - The scripts run on your own computer or in your assistant's sandbox. Exports and indexes can contain personal data; follow your organisation's rules before sharing them with any AI assistant.
 
@@ -48,7 +48,23 @@ python3 -I tools/sync.py         # copy the shared files into each skill and reb
 python3 -I tools/test_skills.py  # run every skill on the files in examples/
 ```
 
-`tools/build_data.py` rebuilds `tools/data/` from TMFIndex's source files.
+`tools/build_data.py` rebuilds `tools/data/` from TMFIndex's source files, then applies the corrections in `tools/data_fixes.py`. Those corrections came from the December 2026 expert review; once the same fixes are made in TMFIndex they can be removed from that file.
+
+`tools/test_skills.py` runs each script under `python3 -I`, checks a regression set of document names that must code to the right artifact, and checks every data link against the model. Add a line to the regression set whenever a wrong result is found.
+
+### Keeping the skills current
+
+Each skill states the date it was last reviewed. Re-check them on a schedule and when the sources change:
+
+| Skill | Check every | Check early when |
+|---|---|---|
+| TMF Filing Coder, Index Mapper | 3 months | CDISC publishes a new TMF model (TMF Standard Model expected 2027); country rules change |
+| TMF QC Checker | 6 months | EMA, MHRA or ICH guidance on records or computerised systems changes |
+| Inspection Readiness Check | 3 months | New MHRA inspection metrics report; FDA BIMO programme revisions; EMA GCP inspection guidance; UK clinical trials guidance |
+| Acronym Explainer | 6 months | New EU, UK or FDA terms; the TMFIndex acronym list changes |
+| E6(R3) Wording Updater | 6 months | ICH Q&A or corrections; FDA, MHRA, Health Canada or PMDA implementation news |
+
+A check reads each "required", date or regulation claim against its source, runs the tests and updates the "Last reviewed" line. The data labelled "AI-generated, not reviewed by a person" keeps that label until a TMF professional has signed it off, with their name and the date.
 
 Found a wrong filing link or a bug? Open an issue.
 

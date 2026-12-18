@@ -15,25 +15,35 @@ Bundled files:
 
 ## Steps
 
-1. **Ask two things if you do not know them**: how far the study has got (start-up, active with sites open, after database lock, or closed with the clinical study report approved), and whether an export of the eTMF (with artifact number, and site and country if possible) is available.
+1. **Ask if you do not know**: how far the study has got (start-up, active with sites open, after database lock, or closed with the clinical study report approved), which sites are closed, which regulators may inspect (MHRA, FDA, EU member states), whether it is a drug or device study, and whether an export of the eTMF (with artifact number, status, and site and country if possible) is available.
 
-2. **Gap check** (when there is an export). From `scripts/`:
+2. **Run the QC check first** (tmf-qc-checker) when there is an export. The gap check only sees whether a row exists; drafts, misfiles and wrong dates need the QC check.
+
+3. **Gap check**. From `scripts/`:
 
    ```bash
    python3 readiness.py /path/to/export.xlsx --stage active --out study123
    # stages: startup, active, dblock, closed
-   # options: --include-recommended, --sheet, --num-col, --site-col, --country-col
+   # options: --closed-sites 101,104   sites already closed in an active study
+   #          --sites sites.csv         the study's site list (site,country per line), so sites with nothing filed still show
+   #          --not-applicable na.txt   artifact numbers that do not apply to this study
+   #          --product drug|device|both (default drug: device-only artifacts are skipped)
+   #          --include-recommended, --sheet, --num-col, --site-col, --country-col, --level-col, --status-col
    ```
 
-   It lists Core artifacts with nothing filed at the trial level, for each country and for each site found in the export, for every milestone the study has passed. It lists separately the artifacts tied to "05 Significant Study Event" (only if that event happened) and those with no milestone in the model.
+   It lists Core artifacts with nothing filed at the trial level, for each country and for each site, for every milestone the study has passed, plus four Recommended artifacts inspectors usually ask for first (TMF plan, quality plan, risk management plan, regulatory submission). It also lists:
+   - sites and countries with no coded documents at all (ask for the study's site list with `--sites` so none are missed);
+   - artifacts tied to "05 Significant Study Event" (only if that event happened) and those with no milestone in the model.
+
+   How it counts: rows with a non-final status (draft, superseded, in QC) do not count. A site's copy counts only for that site, not for the country or trial. Form FDA 1572 is only expected at US sites (when the country is known), QP certification only in EU/EEA countries and the UK. Close-out artifacts (milestone 09) are checked at stage `closed`, or for the sites given with `--closed-sites`.
 
    Writes `study123_gaps.csv` and `study123_gaps.md`.
 
-3. **Sense-check the gaps.** Many gaps are expected: an artifact your organisation files under another number, documents held only in the site file, or something that does not apply (no committee, no device). Ask the person about large groups before calling them gaps, and drop the ones that do not apply.
+4. **Sense-check the gaps.** Many gaps are expected: an artifact your organisation files under another number, documents held only in the site file, or something that does not apply (no committee, no device). Ask the person about large groups before calling them gaps, and drop the ones that do not apply.
 
-4. **Checklist.** Go through `references/checklist.md` with the person, zone by zone, or in the order that matters most for the inspection (often Zone 05 Site Management for a site inspection, Zones 01, 03, 07 and 09 for a sponsor inspection). Keep it a conversation: a few questions at a time.
+5. **Checklist.** Go through `references/checklist.md` with the person, zone by zone, or in the order that matters most for the inspection (often Zone 05 Site Management for a site inspection, Zones 01, 03, 07 and 09 for a sponsor inspection). Keep it a conversation: a few questions at a time.
 
-5. **Write the gap report** (as a document or Markdown, whichever the person wants):
+6. **Write the gap report** (as a document or Markdown, whichever the person wants):
    - Date, study stage, what was checked.
    - Gaps by zone, with artifact number and where (trial, country, site).
    - Checklist points answered No, with the evidence that is missing.
@@ -46,5 +56,11 @@ Bundled files:
 - Do not predict the outcome of an inspection or claim the TMF is "inspection ready". Report what was checked and what was found.
 - Exports can contain participant numbers and staff names. Refer to sites and rows, not people.
 - For checks on dates, duplicates and misfiles row by row, use the tmf-qc-checker skill. For terminology under ICH E6(R3), use ich-e6r3-wording.
+
+## Version and status
+
+- Built on the CDISC TMF Reference Model v3.3.1 (11 Aug 2023), still CDISC's current release when this skill was last reviewed. CDISC plans to replace it with a new TMF Standard Model (expected in 2027) that changes the numbering and drops Core/Recommended. If the person works to a newer model or an older version, say that this skill uses v3.3.1 numbers.
+- Output is a first pass to help a person. It is not a validated tool, and it is not the filing, QC or inspection record.
+- Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
 
 Source: CDISC TMF Reference Model v3.3.1, https://www.cdisc.org/tmf. Skills from https://tmfindex.com (not affiliated with or endorsed by CDISC).

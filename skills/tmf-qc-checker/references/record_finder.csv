@@ -19,7 +19,7 @@ Sponsor oversight plan for a CRO,"CRO oversight plan, outsourcing oversight plan
 Monitoring plan,"Risk-based monitoring plan, RBM plan, SDV plan",01.01.08,Monitoring Plan,Usual,Trial-level plan for how sites are monitored.,Monitoring
 Central monitoring report,"RBM evidence, KRI review, centralised monitoring report",01.01.08,Risk Based Monitoring Evidence,Varies,Risk Based Monitoring Evidence listed; site-only findings may go in 05.04.05.,Monitoring
 Feasibility questionnaire,"Site feasibility, site survey",05.01.03,Feasibility Questionnaire,Usual,Listed as a sub-artifact.,Monitoring
-Pre-study visit report,"PSV, site qualification visit report, SQV, SEV",05.01.04,Pre Trial Monitoring Report,Usual,"The model names it Pre Trial Monitoring Report, listed as a sub-artifact.",Monitoring
+Pre-study visit report,"PSV, PSV report, site selection visit report, SSV report, site qualification visit report, SQV, SEV",05.01.04,Pre Trial Monitoring Report,Usual,"The model names it Pre Trial Monitoring Report, listed as a sub-artifact.",Monitoring
 Sites evaluated but not selected,"Non-selection letter, sites not used",05.01.05,Sites Evaluated but not Selected,Usual,Has its own artifact at trial or country level.,Monitoring
 Site initiation visit report,SIV report,05.03.01,Trial Initiation Monitoring Report,Usual,The report of the initiation visit.,Monitoring
 Interim monitoring visit report,"IMV report, MVR, routine monitoring visit report",05.04.03,Monitoring Visit Report,Usual,Routine monitoring visit reports.,Monitoring
@@ -119,7 +119,7 @@ Principal investigator CV,"PI CV, biosketch",05.02.04,Principal Investigator Cur
 Sub-investigator CV,"Sub-I CV, co-investigator CV",05.02.05,Sub-Investigator Curriculum Vitae,Usual,Includes updates and one-page CVs.,"Staff, CVs and training"
 Other site staff CV,"Study coordinator CV, pharmacist CV, research nurse CV",05.02.06,Other Curriculum Vitae,Usual,Site staff other than the PI and sub-investigators.,"Staff, CVs and training"
 Medical licence,"Medical registration, licence to practise",05.02.07,Medical License,Usual,Listed as a sub-artifact.,"Staff, CVs and training"
-GCP training certificate (site),ICH-GCP certificate,05.02.07,ICH-GCP Evidence of Training,Usual,ICH-GCP Evidence of Training is listed as a sub-artifact.,"Staff, CVs and training"
+GCP training certificate (site staff),ICH-GCP certificate for the PI or site staff,05.02.07,ICH-GCP Evidence of Training,Usual,ICH-GCP Evidence of Training is listed as a sub-artifact.,"Staff, CVs and training"
 IATA dangerous goods certificate,"IATA certificate, shipping training",05.02.07,IATA Certification,Usual,IATA Certification listed as a sub-artifact.,"Staff, CVs and training"
 Form FDA 1572,Statement of Investigator (US),05.02.08,Form FDA 1572,Usual,The artifact's own name; for trials under a US IND.,"Staff, CVs and training"
 Financial disclosure form,"FDF, conflict of interest form",05.02.10,Financial Disclosure Form,Usual,"Investigator disclosures, mainly for FDA; trial-level summary goes to 02.01.05.","Staff, CVs and training"
@@ -138,11 +138,11 @@ DEA registration,Controlled substance licence (US),05.02.07,DEA License,Usual,DE
 Quick reference guide,"Pocket card, visit schedule card for site staff",05.03.02,Quick Reference Guide,Usual,Quick Reference Guide is a sub-artifact of Site Training Material.,"Staff, CVs and training"
 Safety management plan,"Safety reporting plan, PV plan",07.01.01,Safety Management Plan,Usual,May point to program-level documents.,Safety
 Reference safety information approval,RSI approval form,07.01.01,Reference Safety Information Approval Form,Usual,Listed as a sub-artifact of the safety management plan.,Safety
-SAE report form,"SAE form, initial or follow-up SAE report",07.02.02,SAE Report,Usual,"Includes supporting data, narratives and case printouts.",Safety
+SAE report form,"SAE form, initial SAE form, follow-up SAE form, completed SAE form, initial or follow-up SAE report",07.02.02,SAE Report,Usual,"Includes supporting data, narratives and case printouts.",Safety
 Pregnancy report form,"Pregnancy notification, pregnancy outcome form",07.02.03,Pregnancy Report,Usual,Pregnancy in a subject or a subject's partner.,Safety
 Adverse event of special interest report,AESI report,07.02.04,Special Events of Interest,Usual,"The model names it Special Events of Interest, listed as a sub-artifact.",Safety
-SUSAR report,"CIOMS I, MedWatch 3500A (US), IND safety report (US)",07.02.01,Expedited Safety Report,Usual,Expedited Safety Report; its submission goes to 03.03.01.,Safety
-SUSAR submission to the regulator,Expedited report cover letter,03.03.01,Notification of Safety Information,Usual,"The model files the submission here, the report in 07.02.01.",Safety
+SUSAR report,"CIOMS I, MedWatch 3500A (US)",07.02.01,Expedited Safety Report,Usual,"The safety report itself. Its submission to a regulator is 03.03.01, to ethics 04.03.01, to investigators 05.04.09.",Safety
+SUSAR submission to the regulator,"Expedited report cover letter, IND safety report (US)",03.03.01,Notification of Safety Information,Usual,"An IND safety report is by definition the report submitted to FDA (21 CFR 312.32(c)), so it is filed with the submissions to the regulator.",Safety
 Safety report sent to ethics,SUSAR notification to IRB/IEC,04.03.01,Notification to IRB or IEC of Safety Information,Usual,Includes the IRB/IEC acknowledgement of receipt.,Safety
 Safety letter to investigators,"Dear Investigator letter, SUSAR notification to sites",05.04.09,Notification to Investigators of Safety Information,Usual,"The definition names SUSARs, CIOMS and line listings sent to investigators.",Safety
 DSUR,Development safety update report,07.01.02,Development Safety Update Report (DSUR),Usual,Listed as a sub-artifact of the pharmacovigilance line listing.,Safety
@@ -152,7 +152,7 @@ Medical monitor decisions,"Medical review decisions, medical contact report",01.
 Safety review meeting minutes,Safety review team minutes,07.03.03,Minutes,Varies,"If a formal committee, some file in 01.03.03 Committee Output.",Safety
 SAE query or acknowledgement,"Safety follow-up query, SAE receipt",07.02.02,SAE Report,Varies,Filed with the SAE it is about; some file it in 07.03.01.,Safety
 Site acknowledgement of a safety letter,"SUSAR receipt, safety distribution confirmation",05.04.09,Evidence of Safety Information Distribution,Usual,Evidence of Safety Information Distribution is a sub-artifact.,Safety
-SAE form template,"Safety reporting forms, blank SAE form",07.01.01,Safety Reporting Templates,Usual,Safety Reporting Templates is a sub-artifact.,Safety
+Blank SAE form template,"Safety reporting forms template, blank SAE form",07.01.01,Safety Reporting Templates,Usual,Safety Reporting Templates is a sub-artifact.,Safety
 IP supply plan,"Drug supply plan, packaging plan",06.01.01,IP Supply Plan,Usual,"Quantity, packaging, blinding and storage plan.",IP and supplies
 Pharmacy manual,"IP manual, IP handling instructions",06.01.02,Pharmacy Manual,Usual,Pharmacy Manual and IP Manual are listed as sub-artifacts.,IP and supplies
 IP label,"Master label, sample label, label text",06.01.03,IP Sample Label,Usual,Every pack type and language; all label text stages.,IP and supplies
@@ -387,8 +387,8 @@ Not Satisfactory Notice (CA),NSN,03.01.02,Regulatory Authority Decision,Varies,"
 Screening rejection letter (CA),Screening rejection,03.01.02,Regulatory Authority Decision,Varies,Health Canada outcome for an incomplete CTA; some file it as correspondence in 03.04.01.,Canada (AI-generated draft)
 Health Canada acknowledgement letter (CA),Receipt of acknowledgement of a CTA,03.01.01,Receipt of Acknowledgement,Usual,Receipt of Acknowledgement is a sub-artifact of 03.01.01.,Canada (AI-generated draft)
 Request for clarification (CA),"Clarifax (informal), Health Canada clarification request and response",03.01.01,Regulatory Submission,Varies,Kept with the CTA it relates to; some file it as correspondence in 03.04.01.,Canada (AI-generated draft)
-CTA amendment (CA),"CTA-A, C.05.008",03.01.01,Regulatory Submission,Usual,A submission asking approval of changes to the trial. Its NOL goes to 03.01.02.,Canada (AI-generated draft)
-CTA notification (CA),"CTA-N, C.05.007",03.01.01,Regulatory Submission,Usual,"A submission for the purpose of notification, sent within 15 days of the change.",Canada (AI-generated draft)
+CTA amendment (CA),"CTA-A (Canada), C.05.008",03.01.01,Regulatory Submission,Usual,A submission asking approval of changes to the trial. Its NOL goes to 03.01.02.,Canada (AI-generated draft)
+CTA notification (CA),"CTA-N (Canada), C.05.007",03.01.01,Regulatory Submission,Usual,"A submission for the purpose of notification, sent within 15 days of the change.",Canada (AI-generated draft)
 PSEAT-CTA (CA),Protocol Safety and Efficacy Assessment Template,03.01.01,Regulatory Submission,Varies,"A Health Canada template kept with the CTA; some treat it as the protocol synopsis, 02.01.03.",Canada (AI-generated draft)
 Quality Overall Summary for a CTA (CA),"QOS, CTA Module 2.3",03.01.01,Regulatory Submission,Varies,"Kept with the CTA; some file quality documents with the IB in 02.01.01, which allows an IMPD.",Canada (AI-generated draft)
 Summary of Additional Drugs form (CA),SOAD form,03.01.01,Regulatory Submission,Varies,Part of the CTA or a CTA-N; some keep import-related forms with 03.02.01.,Canada (AI-generated draft)
@@ -585,3 +585,7 @@ Device use without consent report (US devices),"21 CFR 812.150(a)(5), (b)(8)",03
 Device recall notice (US devices),"Notification of IP recall, 21 CFR 812.150(b)(6)",06.01.08,Notification of IP Recall,Usual,Notification of IP Recall is a sub-artifact of 06.01.08.,United States (FDA)
 Withdrawal of IRB approval notice (US devices),"21 CFR 812.150(a)(2), (b)(2)",03.03.01,Notification of Trial Information,Varies,Notice to FDA in 03.03.01; the IRB letter itself in 04.01.02.,United States (FDA)
 Records custody transfer notice (US devices),21 CFR 812.140(e),03.04.01,Relevant Communications,Varies,Not named in the model text. Some file it with archiving records in 01.01.01.,United States (FDA)
+Ethics submission cover letter,"EC cover letter, IRB cover letter, REC cover letter, IEC cover letter",04.01.01,IRB or IEC Submission,Usual,A cover letter sent with an ethics submission is part of that submission; regulatory cover letters go to 03.01.01.,Regulatory and ethics
+Sponsor or CRO staff GCP certificate,"CRA GCP certificate, CTM GCP certificate, monitor GCP certificate",01.04.04,Trial Team Training Certificate,Varies,Usually not filed in the trial TMF: the model's 01.04.04 says each person's general training belongs in the company learning system. File here only if the TMF plan asks for it.,"Staff, CVs and training"
+CRA or study team EDC training certificate,"CRA protocol training, monitor EDC training, study team system training",01.04.04,Trial Team Training Certificate,Usual,"The model's 01.04.04 covers study-specific training of the sponsor or CRO trial team, including EDC training. Site staff training is 05.03.03.","Staff, CVs and training"
+Audit report,"Internal audit report, vendor audit report, site audit report",01.01.14,Audit Certificate,Varies,"Most organisations keep audit reports outside the TMF; the TMF holds the audit certificate (01.01.14), which the model says does not contain the report. Follow your SOP.","Communications, meetings and TMF oversight"
