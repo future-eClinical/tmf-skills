@@ -53,6 +53,11 @@ Dates: in the EU, the principles and Annex 1 apply from 23 July 2025 and Annex 2
 - Quote the guideline only briefly and give the section number.
 - For filing questions under the new terms, use the tmf-filing-coder skill.
 
+## Version and status
+
+- Output is a first pass to help a person, not a validated tool. The term map is an AI-assisted summary; check it against the guideline.
+- Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
+
 ## Sources (checked 17 December 2026)
 
 - ICH E6(R3) Guideline for good clinical practice, Step 5, EMA: https://www.ema.europa.eu/en/documents/scientific-guideline/ich-e6r3-guideline-good-clinical-practice-step-5_en.pdf

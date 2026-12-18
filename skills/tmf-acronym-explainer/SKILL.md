@@ -9,7 +9,7 @@ Spells out clinical trial acronyms, says what each one means in a sentence, and 
 
 Bundled data, in `references/`:
 
-- `acronyms.csv`: the TMFIndex Acronyms A–Z list: 109 acronyms with meanings and 14 more spelled out only. "Filed in" links are given only where the TMF Reference Model names the record; many acronyms have none. The plain-words meanings and the links were written with AI and have not been reviewed by a person. Label them "AI-generated (TMFIndex Acronyms A–Z)".
+- `acronyms.csv`: the TMFIndex Acronyms A–Z list: the acronyms with plain-words meanings, plus some spelled out only. "Filed in" links are given only where the TMF Reference Model names the record; many acronyms have none. The plain-words meanings and the links were written with AI and have not been reviewed by a person. Label them "AI-generated (TMFIndex Acronyms A–Z)".
 - `tmf_reference_model_v3.3.1.csv`: the model's 250 artifacts, used to name the artifact numbers. The model is a Public Domain work.
 
 ## How to use it
@@ -36,6 +36,13 @@ For pasted text, save it to a file first, then use `--text`.
 
 - Filing links are a guide: "File according to your own TMF plan."
 - ICH E6(R3) prefers "trial participant" to "subject" and "essential records" to "essential documents". If the text is being updated to E6(R3) wording, suggest the ich-e6r3-wording skill.
-- Regional terms differ (for example AxMP replaced NIMP in the EU). Say which region a term belongs to when it matters.
+- Regional terms differ. For example, AxMP replaced NIMP in the EU, but the UK still uses NIMP. Since 28 April 2026 UK law says participant, trial location, substantial modification and notifiable trial. Say which region a term belongs to when it matters.
+- When the script says an acronym has several meanings (CTA, SI), pick the one that fits the context and name the others, or ask.
+
+## Version and status
+
+- Built on the CDISC TMF Reference Model v3.3.1 (11 Aug 2023), still CDISC's current release when this skill was last reviewed. CDISC plans to replace it with a new TMF Standard Model (expected in 2027) that changes the numbering and drops Core/Recommended. If the person works to a newer model or an older version, say that this skill uses v3.3.1 numbers.
+- Output is a first pass to help a person. It is not a validated tool, and it is not the filing, QC or inspection record.
+- Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
 
 Source: TMFIndex Acronyms A–Z, https://tmfindex.com. TMF Reference Model v3.3.1, https://www.cdisc.org/tmf. TMFIndex is not affiliated with or endorsed by CDISC.

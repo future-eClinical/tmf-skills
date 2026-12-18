@@ -59,4 +59,10 @@ Bundled data, in `references/`:
 
 The script reads the list, not the documents. It cannot check signatures, content, completeness against the study's expected document list, or whether a document is certified. For what should be there but is not, use the tmf-inspection-readiness skill. Results are a guide: "File according to your own TMF plan."
 
+## Version and status
+
+- Built on the CDISC TMF Reference Model v3.3.1 (11 Aug 2023), still CDISC's current release when this skill was last reviewed. CDISC plans to replace it with a new TMF Standard Model (expected in 2027) that changes the numbering and drops Core/Recommended. If the person works to a newer model or an older version, say that this skill uses v3.3.1 numbers.
+- Output is a first pass to help a person. It is not a validated tool, and it is not the filing, QC or inspection record.
+- Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
+
 Source: CDISC TMF Reference Model v3.3.1, https://www.cdisc.org/tmf. Skills from https://tmfindex.com (not affiliated with or endorsed by CDISC).
