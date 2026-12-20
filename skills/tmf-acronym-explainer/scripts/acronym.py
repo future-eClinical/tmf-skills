@@ -53,7 +53,10 @@ elif a.text:
             rest = re.sub(pat, ' ', rest)
     # 2. Other words that look like acronyms, reported as unknown.
     found = sorted(set(re.findall(r'\b(?:[A-Z][A-Za-z0-9+&/-]*[A-Z0-9+]|[A-Z]{2,})\b', rest)), key=str.lower)
-    unknown = [w for w in found if sum(c.isupper() for c in w) >= 2 and key(w) not in BY]
+    # Not acronyms to explain: country codes, registry and document numbers (NCT01234567, SOP-012).
+    SKIP = {'EU', 'UK', 'US', 'USA', 'UAE', 'OK', 'ID', 'II', 'III', 'IV', 'AM', 'PM', 'PDF', 'TBD', 'NA', 'N/A', 'FAQ'}
+    unknown = [w for w in found if sum(c.isupper() for c in w) >= 2 and key(w) not in BY
+               and w not in SKIP and not re.search(r'\d{3}', w)]
     for ac in sorted(known, key=str.lower):
         hits = BY[key(ac)]
         if len(hits) > 1:

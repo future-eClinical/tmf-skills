@@ -9,13 +9,14 @@ import argparse, csv, datetime as dt, re
 from collections import Counter, defaultdict
 import pathlib as _pl, sys as _sys
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # so 'python3 -I' finds tmf_lookup
-from tmf_lookup import Matcher, confidence, read_table, find_column, norm_num, tokens
+from tmf_lookup import Matcher, confidence, read_table, find_column, norm_num, tokens, site_key
 
 ap = argparse.ArgumentParser()
 ap.add_argument('export')
 ap.add_argument('--sheet')
 ap.add_argument('--out', default='qc')
 ap.add_argument('--monthfirst', action='store_true', help='read 03/04/2026 as 4 March (US style)')
+ap.add_argument('--dayfirst', action='store_true', help='read 03/04/2026 as 3 April even if some dates look month-first')
 ap.add_argument('--today')
 for c in ('num', 'doc', 'date', 'site', 'country', 'status', 'version', 'filed', 'name', 'id'):
     ap.add_argument(f'--{c}-col')
@@ -65,11 +66,19 @@ def century(y):
     return 2000 + y if y <= today.year % 100 + 1 else 1900 + y
 
 
+TIME = re.compile(r'(?i)(?:[ T]+\d{1,2}:\d{2}(?::\d{2}(?:\.\d+)?)?\s*(?:[ap]m)?\s*(?:z|utc|gmt|[+-]\d{2}:?\d{2})?)\s*$')
+
+
+def strip_time(s):
+    """'20/03/2026 14:22' or '2026-03-20T10:00:00Z' without the time of day."""
+    return TIME.sub('', s.strip())
+
+
 def day_order(values):
     """Look at all dd/mm or mm/dd dates in the date columns and decide which way round they are."""
     first = second = False
     for v in values:
-        m = re.match(r'\s*(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}\s*$', v or '')
+        m = re.match(r'\s*(\d{1,2})[/.\-](\d{1,2})[/.\-]\d{2,4}\s*$', strip_time(v or ''))
         if m:
             first |= int(m.group(1)) > 12
             second |= int(m.group(2)) > 12
@@ -84,13 +93,16 @@ MON = {m: i for i, m in enumerate(['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'ju
 
 
 def parse_date(s):
-    s = (s or '').strip()
+    s = strip_time(s or '')
     if not s:
         return None, ''
-    m = re.match(r'(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})', s)
+    m = re.match(r'(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$', s) or re.match(r'((?:19|20)\d{2})(\d{2})(\d{2})$', s)
     try:
         if m:
             return dt.date(*map(int, m.groups())), ''
+        m = re.match(r'([A-Za-z]{3})[A-Za-z]*\.?[-/ ](\d{1,2})(?:st|nd|rd|th)?,?[-/ ](\d{2,4})$', s)   # January 5, 2026
+        if m:
+            return dt.date(century(int(m.group(3))), MON[m.group(1).lower()], int(m.group(2))), ''
         m = re.match(r'(\d{1,2})[-/ .]([A-Za-z]{3})[A-Za-z]*[-/ .](\d{2,4})$', s)
         if m:
             y = century(int(m.group(3)))
@@ -98,28 +110,33 @@ def parse_date(s):
         m = re.match(r'(\d{1,2})[/.\-](\d{1,2})[/.\-](\d{2,4})$', s)
         if m:
             x, y_, yr = int(m.group(1)), int(m.group(2)), century(int(m.group(3)))
-            d, mo = (y_, x) if a.monthfirst else (x, y_)
+            d, mo = (y_, x) if MONTHFIRST else (x, y_)
             return dt.date(yr, mo, d), ''
         if re.fullmatch(r'\d{5}(\.0)?', s):   # Excel serial number
             return dt.date(1899, 12, 30) + dt.timedelta(days=int(float(s))), ''
     except (ValueError, KeyError):
         return None, 'not a real date'
-    if re.fullmatch(r'(?i)(unk|un|uk|n/?a|tbd|-+)', s) or re.search(r'(?i)\bUN[KK]\b|\bXX\b', s):
+    if (re.fullmatch(r'(?i)(unk|un|uk|n/?a|tbd|-+)', s) or re.search(r'(?i)\bUN[KK]\b|\bXX\b', s)
+            or re.fullmatch(r'(?i)[a-z]{3,9}\.?[-/ ]\d{2,4}|\d{4}[-/]\d{1,2}|\d{1,2}[-/]\d{4}|\d{4}', s)):   # Jun 2026, 2026-06, 2026
         return None, 'unknown or partial date'
     return None, 'date format not recognised'
 
 
 dates_seen = [(r.get(col[k]) or '') for r in rows for k in ('date', 'filed') if col[k]]
 order = day_order(dates_seen)
+# Month-first when asked for, or when the dates themselves show it (01/13/2026 and never 13/01/2026).
+MONTHFIRST = a.monthfirst or (order == 'monthfirst' and not a.dayfirst)
 order_note = ''
 if order == 'mixed':
-    order_note = 'The date columns mix day-first and month-first dates (both 13/01 and 01/13 style). Check them by hand; dates were read ' + ('month-first.' if a.monthfirst else 'day-first.')
-elif order == 'monthfirst' and not a.monthfirst:
-    order_note = 'Some dates only make sense month-first (US style, like 01/13/2026). Run again with --monthfirst.'
+    order_note = 'The date columns mix day-first and month-first dates (both 13/01 and 01/13 style). Check them by hand; dates were read ' + ('month-first.' if MONTHFIRST else 'day-first.')
+elif order == 'monthfirst' and not a.monthfirst and not a.dayfirst:
+    order_note = 'Dates were read month-first (US style), because some only make sense that way (like 01/13/2026) and none only make sense day-first. Pass --dayfirst if that is wrong.'
+elif order == 'monthfirst' and a.dayfirst:
+    order_note = 'Some dates only make sense month-first (like 01/13/2026), but --dayfirst was given. Check the option.'
 elif order == 'dayfirst' and a.monthfirst:
     order_note = 'Some dates only make sense day-first (like 13/01/2026), but --monthfirst was given. Check the option.'
-elif order == 'unknown' and any(re.match(r'\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}\s*$', v) for v in dates_seen):
-    order_note = 'Dates such as 03/04/2026 are ambiguous; they were read ' + ('month-first (4 March is 03/04).' if a.monthfirst else 'day-first (3 April is 03/04).') + ' Confirm with the person.'
+elif order == 'unknown' and any(re.match(r'\s*\d{1,2}[/.\-]\d{1,2}[/.\-]\d{2,4}\s*$', strip_time(v)) for v in dates_seen):
+    order_note = 'Dates such as 03/04/2026 are ambiguous; they were read ' + ('month-first (4 March is 03/04).' if MONTHFIRST else 'day-first (3 April is 03/04).') + ' Confirm with the person.'
 if order_note:
     print('Dates:', order_note)
 
@@ -195,7 +212,7 @@ for i, r in enumerate(rows, 1):
     # 6 version or draft words in the name
     if doc and re.search(r'(?i)\b(draft|track(ed)? changes|copy of|do not use)\b', doc) and not re.search(r'(?i)certified', doc):
         add(i, r, 'Name suggests a draft or working copy', 'Low', 'The document name says draft, tracked changes, copy or do not use')
-    key = (re.sub(r'[^a-z0-9]', '', doc.lower()), num or raw, get('site').lower(), get('date'), get('version'))
+    key = (re.sub(r'[^a-z0-9]', '', doc.lower()), num or raw, site_key(get('site')).lower(), strip_time(get('date')), get('version'))
     if doc:
         seen[key].append(i)
 

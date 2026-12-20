@@ -156,7 +156,7 @@ Blank SAE form template,"Safety reporting forms template, blank SAE form",07.01.
 IP supply plan,"Drug supply plan, packaging plan",06.01.01,IP Supply Plan,Usual,"Quantity, packaging, blinding and storage plan.",IP and supplies
 Pharmacy manual,"IP manual, IP handling instructions",06.01.02,Pharmacy Manual,Usual,Pharmacy Manual and IP Manual are listed as sub-artifacts.,IP and supplies
 IP label,"Master label, sample label, label text",06.01.03,IP Sample Label,Usual,Every pack type and language; all label text stages.,IP and supplies
-Site IP release,"Green light, regulatory green light, drug release form",05.02.17,IP Site Release Documentation,Varies,Release of IP to one site; a study- or country-level regulatory release (regulatory green light) is filed in 06.02.02 IP Regulatory Release Documentation.,IP and supplies
+Site IP release,"Green light, regulatory green light, drug release form, green light form, site activation letter, site activation checklist",05.02.17,IP Site Release Documentation,Varies,Release of IP to one site; a study- or country-level regulatory release (regulatory green light) is filed in 06.02.02 IP Regulatory Release Documentation.,IP and supplies
 QP certification,QP release (EU/UK),06.02.01,QP (Qualified Person) Certification,Usual,Qualified Person certification of an IP batch; the definition covers the technical release documents.,IP and supplies
 GMP certificate,"Manufacturing authorisation, MIA (EU/UK), GMP statement",06.02.03,GMP Certificate,Usual,Listed as sub-artifacts of IP Verification Statements.,IP and supplies
 Certificate of analysis,"CoA, certificate of conformance",06.02.04,Certificate of Analysis,Usual,"Identity, purity and strength of the IP batch.",IP and supplies

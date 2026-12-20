@@ -11,7 +11,7 @@ They are built on the CDISC TMF Reference Model v3.3.1 (still CDISC's current re
 | [Index Mapper](skills/tmf-index-mapper) | Maps a sponsor's or CRO's own TMF index (Excel or CSV) onto the Reference Model and lists the gaps both ways. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/tmf-index-mapper.zip) |
 | [TMF QC Checker](skills/tmf-qc-checker) | Checks a document list or eTMF export for missing or impossible dates, unknown artifact numbers, likely misfiles, drafts and duplicates. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/tmf-qc-checker.zip) |
 | [Inspection Readiness Check](skills/tmf-inspection-readiness) | Finds Core artifacts with nothing filed for the trial, each country and each site at the study's stage, walks through a checklist by zone and writes a short gap report. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/tmf-inspection-readiness.zip) |
-| [E6(R3) Wording Updater](skills/ich-e6r3-wording) | Finds ICH E6(R2) wording in SOPs and TMF plans and suggests the E6(R3) terms, such as essential records and trial participant. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/ich-e6r3-wording.zip) |
+| [E6(R3) Wording Updater](skills/ich-e6r3-wording) | Finds ICH E6(R2) wording in SOPs and TMF plans and suggests the E6(R3) terms, such as essential records and trial participant. For Word files it writes a copy with the safe changes as tracked changes. | [zip](https://github.com/future-eClinical/tmf-skills/raw/main/dist/ich-e6r3-wording.zip) |
 
 ## Install
 
@@ -50,7 +50,7 @@ python3 -I tools/test_skills.py  # run every skill on the files in examples/
 
 `tools/build_data.py` rebuilds `tools/data/` from TMFIndex's source files, then applies the corrections in `tools/data_fixes.py`. Those corrections came from the December 2026 expert review; once the same fixes are made in TMFIndex they can be removed from that file.
 
-`tools/test_skills.py` runs each script under `python3 -I`, checks a regression set of document names that must code to the right artifact, and checks every data link against the model. Add a line to the regression set whenever a wrong result is found.
+`tools/test_skills.py` runs each script under `python3 -I` on the files in `examples/` (including a messy export with US dates and sites written three ways, and a Word SOP), checks the document names in `tools/filing_regression.csv` (195 everyday names with the artifacts a TMF coder would accept: at least 98% must come back right first time, and a wrong answer must never be given high confidence), and checks every data link against the model. Add a line to `tools/filing_regression.csv` whenever a wrong result is found.
 
 ### Keeping the skills current
 

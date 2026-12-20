@@ -16,6 +16,14 @@ CASES = [
     ('tmf-qc-checker', ['qc_check.py', str(ex / 'sample-etmf-export.csv'), '--today', '2026-12-17', '--out', str(tmp / 'qc')], ['14 issues on 9 rows']),
     ('tmf-inspection-readiness', ['readiness.py', str(ex / 'sample-etmf-export.csv'), '--stage', 'active', '--out', str(tmp / 'rd')], ['gaps']),
     ('ich-e6r3-wording', ['scan_terms.py', str(ex / 'sample-sop.txt'), '--out', str(tmp / 'e6')], ['to replace']),
+    # A messy export: US dates with times, month names, 'Site 101' / '101' / '0101', 'US' / 'USA' / 'United States'.
+    ('tmf-qc-checker', ['qc_check.py', str(ex / 'sample-messy-export.csv'), '--today', '2026-12-20', '--out', str(tmp / 'qc2')],
+     ['read month-first', '2 issues on 2 rows']),
+    ('tmf-inspection-readiness', ['readiness.py', str(ex / 'sample-messy-export.csv'), '--stage', 'active', '--sites',
+                                  str(ex / 'sample-site-list.csv'), '--out', str(tmp / 'rd2')], ['2 countries and 3 sites']),
+    # Word file: tracked changes in the body, a table and the header; split runs joined; cited sentence left alone.
+    ('ich-e6r3-wording', ['scan_terms.py', str(ex / 'sample-sop.docx'), '--out', str(tmp / 'e6w'), '--apply'],
+     ['with 8 tracked changes', '3 places left unchanged']),
 ]
 bad = 0
 for skill, args, expect in CASES:
@@ -54,8 +62,27 @@ for q, want, cap in GOLD:
         print(f'FAIL filing: {q!r} -> {got} ({cf}); expected {want}' + (f' at most {cap}' if cap else ''))
 print(f'Filing regression set: {len(GOLD)} names checked')
 
-# 3 Data checks
+# 2b Wider filing set (tools/filing_regression.csv): everyday names with the artifacts a TMF coder would accept.
+# The right artifact must be the top result for at least 98%, in the top three for all,
+# and a wrong top result must never be given high confidence.
 import csv  # noqa: E402
+wide = list(csv.DictReader(open(root / 'tools' / 'filing_regression.csv', encoding='utf-8')))
+top1 = 0
+for r in wide:
+    q, want = r['document_name'], r['accepted_artifacts'].split()
+    res = m.search(q, 3)
+    got = [x['artifact'] for x in res]
+    if got[:1] and got[0] in want:
+        top1 += 1
+    elif confidence(res, q) == 'high':
+        bad += 1; print(f'FAIL filing: {q!r} -> {got[:1]} with high confidence; accepted {want}')
+    elif not set(got) & set(want):
+        bad += 1; print(f'FAIL filing: {q!r} -> {got}; none of {want} in the top three')
+print(f'Wider filing set: {top1} of {len(wide)} names coded right first time')
+if top1 < 0.98 * len(wide):
+    bad += 1; print('FAIL filing: fewer than 98% right first time')
+
+# 3 Data checks
 model = {r['artifact']: r for r in load_model()}
 norm = lambda t: ' '.join(t.replace('’', "'").lower().split())
 for r in csv.DictReader(open(root / 'tools' / 'data' / 'record_finder.csv', encoding='utf-8')):

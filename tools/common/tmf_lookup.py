@@ -8,8 +8,10 @@ This file is copied into every skill's scripts/ folder by tools/sync.py.
 Edit it in tools/common/, never in a skill folder.
 """
 import csv
+import math
 import pathlib
 import re
+from collections import Counter
 
 REF = pathlib.Path(__file__).resolve().parent.parent / 'references'
 MODEL_CSV = REF / 'tmf_reference_model_v3.3.1.csv'
@@ -23,7 +25,7 @@ ABBR = {
     'ful': 'follow up letter', 'conf': 'confirmation', 'ltr': 'letter', 'rpt': 'report',
     'doa': 'delegation of authority log', 'dol': 'delegation log', 'icf': 'informed consent form',
     'ib': 'investigator brochure', 'cv': 'curriculum vitae', 'cta': 'cta',
-    'pi': 'principal investigator', 'subi': 'sub investigator', 'irb': 'irb iec', 'iec': 'irb iec', 'approval': 'approval decision', 'approved': 'approval decision', 'ec': 'ethics committee', 'erb': 'ethics committee',
+    'pi': 'principal investigator', 'subi': 'sub investigator', 'irb': 'irb iec', 'iec': 'irb iec', 'approval': 'approval decision', 'ec': 'ethics committee', 'erb': 'ethics committee',
     'ae': 'adverse event', 'sae': 'serious adverse event', 'susar': 'susar',
     'dsur': 'development safety update report', 'crf': 'case report form', 'ecrf': 'case report form',
     'sdv': 'source data verification', 'capa': 'corrective preventive action',
@@ -39,6 +41,22 @@ ABBR = {
     'pd': 'protocol deviation', 'tor': 'transfer of obligations',
     'sub': 'subject', 'pt': 'participant', 'recr': 'recruitment', 'ins': 'insurance',
     'hrec': 'ethics committee', 'subinvestigator': 'subinvestigator',
+    'med': 'medical', 'lic': 'license', 'dbl': 'database lock', 'qol': 'quality of life questionnaire',
+    'pis': 'subject information sheet', 'smpc': 'summary of product characteristics', 'spc': 'summary of product characteristics',
+    'coa': 'certificate of analysis', 'cod': 'certificate of destruction', 'tlf': 'tables listings figures',
+    'uat': 'user acceptance testing', 'edc': 'edc', 'pv': 'pharmacovigilance', 'smp': 'safety management plan',
+    'sdr': 'source data review', 'isf': 'investigator site file', 'ntf': 'note to file', 'kom': 'kick off meeting',
+    'im': 'investigators meeting', 'qp': 'qualified person', 'gmp': 'gmp', 'mou': 'agreement',
+    'patient': 'subject', 'participant': 'subject',
+}
+# British and other spellings, rewritten to the model's spelling before matching.
+SPELL = {
+    'licence': 'license', 'licences': 'licenses', 'licensure': 'license', 'enrolment': 'enrollment', 'programme': 'program',
+    'randomisation': 'randomization', 'authorisation': 'authorization', 'labelling': 'labeling', 'relabelling': 'relabeling',
+    'unblinded': 'unblinding', 'followup': 'follow up', 'closeout': 'close out', 'kickoff': 'kick off',
+    'signoff': 'sign off', 'greenlight': 'green light', 'acknowledgment': 'acknowledgement', 'ack': 'acknowledgement',
+    'advert': 'advertisement', 'adverts': 'advertisement', 'ad': 'advertisement', 'ads': 'advertisement', 'poster': 'advertisement', 'cvs': 'cv', 'organisation': 'organization', 'standardisation': 'standardization',
+    'cert': 'certificate', 'certs': 'certificate', 'certification': 'certificate', 'accreditation': 'certificate accreditation',
 }
 # Abbreviations with more than one common meaning. A result that relies on one
 # of them is never given high confidence, and the note is shown with it.
@@ -56,22 +74,35 @@ SAFETY = {'susar', 'susars', 'cioms', 'safety', 'dsur', 'expedited', 'sae', 'sae
 ETHICS = {'ethics', 'ec', 'irb', 'iec', 'rec', 'hrec', 'erb'}
 REGULATOR = {'fda', 'mhra', 'ctis', 'authority', 'competent', 'ra', 'regulator', 'regulatory', 'ind',
              'bfarm', 'ansm', 'aemps', 'aifa', 'pmda', 'tga', 'emea', 'eudravigilance'}
+THIRD_PARTY = {'vendor', 'vendors', 'cro', 'supplier', 'provider', 'lab', 'laboratory', 'msa', 'sow'}
+# Words that name the kind of document. A name that says "certificate" should not land on a "manual".
+DOC_TYPES = {'report', 'letter', 'log', 'plan', 'manual', 'certificate', 'form', 'list', 'agreement', 'minute', 'agenda',
+             'presentation', 'sheet', 'checklist', 'tracker', 'questionnaire', 'template', 'charter', 'license', 'invoice',
+             'label', 'specification', 'guideline', 'submission', 'notification', 'approval', 'decision'}
+SAME_TYPE = [{'log', 'sheet', 'tracker', 'list'}, {'approval', 'decision'}, {'agreement', 'contract'},
+             {'presentation', 'slide', 'material'}, {'guideline', 'requirement', 'instruction', 'manual'},
+             {'certificate', 'license', 'accreditation'}, {'form', 'report'}, {'submission', 'notification', 'letter'}]
+WHO = ETHICS | REGULATOR   # who a document went to: picks the zone, says little about the document type
 GENERIC_NAMES = {'Relevant Communications', 'Filenote', 'Tracking Information', 'Meeting Material'}
 CONTEXT = [  # (when the name's words..., boost artifacts where..., by)
-    (lambda w: w & ETHICS, lambda r: r['zone'] == '04', 1.2),
+    (lambda w: w & ETHICS and 'approved' not in w, lambda r: r['zone'] == '04', 1.2),   # 'EC approved ICF' is the ICF itself
     (lambda w: w & ETHICS and w & SAFETY, lambda r: r['artifact'] == '04.03.01', 1.5),
-    (lambda w: w & REGULATOR, lambda r: r['zone'] == '03', 1.0),
+    (lambda w: w & REGULATOR and 'approved' not in w, lambda r: r['zone'] == '03', 1.0),
     (lambda w: w & REGULATOR and w & SAFETY, lambda r: r['artifact'] == '03.03.01', 1.0),
     (lambda w: w & {'investigator', 'investigators', 'sites', 'dear'} and w & SAFETY, lambda r: r['artifact'] == '05.04.09', 1.0),
     (lambda w: w & {'cra', 'ctm', 'monitor', 'monitors', 'sponsor', 'cro', 'team'}, lambda r: r['artifact'] == '01.04.04', 1.0),
-    (lambda w: w & {'signed', 'contract', 'budget', 'executed', 'agreement'}, lambda r: r['artifact'] == '05.02.12', 0.8),
+    (lambda w: w & {'signed', 'contract', 'budget', 'executed', 'agreement'} and not w & THIRD_PARTY, lambda r: r['artifact'] == '05.02.12', 0.8),
+    (lambda w: w & THIRD_PARTY and w & {'contract', 'agreement', 'budget', 'order', 'msa', 'sow'}, lambda r: r['artifact'] == '09.02.03', 1.2),
+    (lambda w: w & {'payment', 'payments', 'invoice', 'invoices'} and w & {'site', 'investigator', 'payment', 'payments'}, lambda r: r['artifact'] == '05.04.07', 1.2),
+    (lambda w: 'attendance' in w and w & {'siv', 'initiation', 'training'}, lambda r: r['artifact'] == '05.03.03', 1.2),
+    (lambda w: w & {'access', 'account', 'accounts'} and w & {'edc', 'ecrf', 'crf'}, lambda r: r['artifact'] == '10.04.01', 1.2),
     (lambda w: 'site' in w, lambda r: r['zone'] == '05' and r['artifact_name'] in GENERIC_NAMES, 1.0),
 ]
 LEVEL_WORDS = {'site': 'site_level', 'country': 'country_level', 'trial': 'trial_level', 'study': 'trial_level'}
 
 
 def raw_words(text):
-    t = re.sub(r'([a-z])([A-Z])', r'\1 \2', text or '')
+    t = re.sub(r'(?<=[a-z]{2})(?=[A-Z])', ' ', text or '')
     return set(re.split(r'[^a-z0-9]+', t.lower())) - {''}
 
 
@@ -85,6 +116,7 @@ def prepare(text):
     t = text or ''
     t = re.sub(r'(?i)\bpk\s*[/&-]\s*pd\b', 'pharmacokinetic pharmacodynamic', t)
     t = re.sub(r'(?i)\bsub[- ]?(?:i|investigators?)\b', 'subinvestigator', t)
+    t = re.sub(r'(?i)\b(?:end of (?:the )?(?:trial|study)|early termination)\b', 'termination', t)
     return t
 # Words in file names that say nothing about the document type.
 NOISE = {
@@ -92,7 +124,7 @@ NOISE = {
     'pdf', 'doc', 'docx', 'xls', 'xlsx', 'msg', 'eml', 'jpg', 'png', 'tif', 'the', 'of', 'and',
     'for', 'or', 'to', 'a', 'an', 'in', 'on', 'with', 'site', 'study', 'trial', 'redacted', 'clean',
     'tracked', 'en', 'eng', 'english', 'fully', 'executed', 'fe', 'wet', 'ink', 'es', 'esign',
-    'docusign', 'cert', 'certified', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug',
+    'docusign', 'certified', 'approved', 'jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug',
     'sep', 'oct', 'nov', 'dec', 'dr', 'mr', 'mrs', 'ms', 'prof',
 }
 
@@ -100,19 +132,20 @@ NOISE = {
 def tokens(text, expand=True):
     """Lower-case words from a file name or phrase, with abbreviations expanded."""
     t = re.sub(r'\.[A-Za-z0-9]{2,4}$', '', prepare(text))       # extension
-    t = re.sub(r'([a-z])([A-Z])', r'\1 \2', t)                 # camelCase
+    t = re.sub(r'(?<=[a-z]{2})(?=[A-Z])', ' ', t)                 # camelCase
     t = re.sub(r"[’']s\b", '', t)
     words = re.split(r'[^A-Za-z0-9]+', t.lower())
     out = []
     for w in words:
-        if not w or w in NOISE:
+        if len(w) < 2 or w in NOISE:   # single letters are initials or list markers
             continue
         if re.fullmatch(r'\d+|v\d+|\d+v\d*|site\d+|s\d{2,}|\d+[a-z]?\d*', w) and w != '1572':
             continue
+        w = SPELL.get(w, w)
         if expand and w in ABBR:
             out.extend(ABBR[w].split())
         else:
-            out.append(stem(w))
+            out.extend(w.split())
     return [stem(w) for w in out]
 
 
@@ -153,32 +186,52 @@ class Matcher:
             for aka in filter(None, (x.strip() for x in f['also_called'].split(','))):
                 self._add(f['artifact'], 'also called (TMFIndex Record Finder, AI-generated)', aka, 2.4, f)
 
+        # Rare words say more about the document type than common ones ("license" against "investigator").
+        df = Counter(w for e in self.entries if e[1] != 'definition' for w in e[3])
+        n = sum(e[1] != 'definition' for e in self.entries)
+        self.idf = {w: math.log(1 + n / c) for w, c in df.items()}
+
     def _add(self, num, field, label, weight, extra=None):
         tk = set(tokens(label))
         if tk:
-            self.entries.append((num, field, label, tk, weight, extra))
+            lv = {LEVEL_WORDS[w] for w in raw_words(label) if w in LEVEL_WORDS} if field != 'definition' else set()
+            self.entries.append((num, field, label, tk, weight, extra, lv))
 
     def search(self, query, top=5):
         q = set(tokens(query))
         if not q:
             return []
+        # Words the model and the Record Finder never use are mostly names and codes: they do not count
+        # against a match, but a name that is mostly such words is never given high confidence.
+        wq = {w: self.idf.get(w, 0) * (0.35 if w in WHO else 1) for w in q}
+        unknown = sum(1 for w in q if w not in self.idf and len(w) > 3)
+        mostly_unknown = unknown * 2 >= len(q)
+        qtypes = q & DOC_TYPES
+        total = sum(wq.values()) or 1
         qn = re.findall(r'\b\d{2}\.\d{2}\.\d{2}\b', query or '')
         best = {}
-        for num, field, label, tk, weight, extra in self.entries:
+        qlv = {LEVEL_WORDS[w] for w in raw_words(prepare(query)) if w in LEVEL_WORDS}
+        for num, field, label, tk, weight, extra, lv in self.entries:
             hit = q & tk
             if not hit:
                 continue
-            cover_q = len(hit) / len(q)          # how much of the query is explained
+            cover_q = sum(wq[w] for w in hit) / total   # how much of the query is explained, rare words counting more
             cover_e = len(hit) / len(tk)         # how much of the entry is matched
             score = weight * (0.65 * cover_q + 0.35 * cover_e)
             if field == 'definition':
                 score = min(score, 1.2)
-            if cover_e == 1 and cover_q == 1:
+            elif qtypes and not qtypes & tk:
+                etypes = tk & DOC_TYPES
+                if etypes and not any(g & qtypes and g & tk for g in SAME_TYPE):
+                    score *= 0.7             # the name says one kind of document, the entry another
+            if qlv and lv and not qlv & lv:
+                score *= 0.75                # "Study contact list" is not the "Site contact list"
+            elif cover_e == 1 and cover_q > 0.999:
                 score += 1.5
             cur = best.get(num)
             if not cur or score > cur['score']:
                 best[num] = {'score': round(score, 2), 'matched_on': field, 'matched_text': label,
-                             'finder': extra}
+                             'finder': extra, 'mostly_unknown': mostly_unknown, 'covers_name': cover_q > 0.999}
         # Generic artifacts (Filenote, Relevant Communications...) repeat in every zone:
         # offer all of them, and let the words in the name pick the zone.
         for num in list(best):
@@ -214,10 +267,13 @@ def confidence(results, query=None):
         return 'none'
     s = results[0]['score']
     gap = s - (results[1]['score'] if len(results) > 1 else 0)
-    capped = (query is not None and ambiguity_notes(query)) or results[0]['artifact_name'] in GENERIC_NAMES
+    capped = ((query is not None and ambiguity_notes(query)) or results[0]['artifact_name'] in GENERIC_NAMES
+              or results[0].get('mostly_unknown')
+              # a second artifact also explains every word of the name (Randomization List: 06.03.01 or 11.02.03)
+              or (len(results) > 1 and results[1].get('covers_name') and results[1]['matched_on'] != 'definition'))
     if query is not None:   # the name says site/country but the model does not keep the artifact there
         w = raw_words(prepare(query))
-        capped = capped or any(k in w and results[0].get(c) != 'Y' for k, c in (('site', 'site_level'), ('country', 'country_level')))
+        capped = capped or any(k in w and results[0].get(c) != 'Y' for k, c in LEVEL_WORDS.items())
     if s >= 3.5 and gap >= 0.8 and not capped:
         return 'high'
     if s >= 2.0:
@@ -295,3 +351,53 @@ def norm_num(text):
     if not m:
         return None
     return '.'.join(x.zfill(2) for x in m.groups())
+
+
+# Sites and countries are written many ways in one export ("Site 101", "101", "0101"; "US", "USA",
+# "United States"). These give one key for each, so the same site or country is counted once.
+COUNTRY_CODES = {   # name: ISO codes (two and three letters)
+    'United States': 'us usa', 'United Kingdom': 'uk gb gbr', 'Germany': 'de deu', 'France': 'fr fra', 'Spain': 'es esp',
+    'Italy': 'it ita', 'Netherlands': 'nl nld', 'Belgium': 'be bel', 'Austria': 'at aut', 'Poland': 'pl pol',
+    'Portugal': 'pt prt', 'Ireland': 'ie irl', 'Sweden': 'se swe', 'Denmark': 'dk dnk', 'Finland': 'fi fin',
+    'Norway': 'no nor', 'Iceland': 'is isl', 'Liechtenstein': 'li lie', 'Switzerland': 'ch che', 'Czechia': 'cz cze',
+    'Slovakia': 'sk svk', 'Slovenia': 'si svn', 'Hungary': 'hu hun', 'Romania': 'ro rou', 'Bulgaria': 'bg bgr',
+    'Croatia': 'hr hrv', 'Greece': 'gr el grc', 'Cyprus': 'cy cyp', 'Malta': 'mt mlt', 'Luxembourg': 'lu lux',
+    'Estonia': 'ee est', 'Latvia': 'lv lva', 'Lithuania': 'lt ltu', 'Canada': 'ca can', 'Australia': 'au aus',
+    'New Zealand': 'nz nzl', 'Japan': 'jp jpn', 'China': 'cn chn', 'India': 'in ind', 'Brazil': 'br bra',
+    'Mexico': 'mx mex', 'Argentina': 'ar arg', 'South Korea': 'kr kor', 'Israel': 'il isr', 'South Africa': 'za zaf',
+    'Turkey': 'tr tur', 'Ukraine': 'ua ukr', 'Serbia': 'rs srb', 'Singapore': 'sg sgp', 'Taiwan': 'tw twn',
+}
+COUNTRY_ALIASES = {
+    'u.s': 'United States', 'u.s.a': 'United States', 'united states of america': 'United States', 'america': 'United States',
+    'u.k': 'United Kingdom', 'great britain': 'United Kingdom', 'britain': 'United Kingdom', 'england': 'United Kingdom',
+    'scotland': 'United Kingdom', 'wales': 'United Kingdom', 'northern ireland': 'United Kingdom', 'deutschland': 'Germany',
+    'españa': 'Spain', 'espana': 'Spain', 'italia': 'Italy', 'the netherlands': 'Netherlands', 'holland': 'Netherlands',
+    'czech republic': 'Czechia', 'brasil': 'Brazil', 'korea': 'South Korea', 'republic of korea': 'South Korea',
+    'türkiye': 'Turkey', 'turkiye': 'Turkey',
+}
+_COUNTRY_KEY = dict(COUNTRY_ALIASES)
+for _name, _codes in COUNTRY_CODES.items():
+    _COUNTRY_KEY[_name.lower()] = _name
+    for _c in _codes.split():
+        _COUNTRY_KEY[_c] = _name
+EU_EEA_UK = {'Austria', 'Belgium', 'Bulgaria', 'Croatia', 'Cyprus', 'Czechia', 'Denmark', 'Estonia', 'Finland', 'France', 'Germany',
+             'Greece', 'Hungary', 'Ireland', 'Italy', 'Latvia', 'Lithuania', 'Luxembourg', 'Malta', 'Netherlands', 'Poland',
+             'Portugal', 'Romania', 'Slovakia', 'Slovenia', 'Spain', 'Sweden', 'Iceland', 'Liechtenstein', 'Norway', 'United Kingdom'}
+
+
+def country_key(text):
+    """One name for a country however it is written ('US', 'usa', 'United States' -> 'United States').
+    A country that is not in the list is returned as written."""
+    t = ' '.join((text or '').split())
+    return _COUNTRY_KEY.get(t.lower().strip('.'), t)
+
+
+def site_key(text):
+    """One key for a site however it is written ('Site 101', 'site-0101', '101 - City Hospital' -> '101').
+    A site with no number is returned as written."""
+    t = ' '.join((text or '').split())
+    m = re.match(r'(?i)(?:site|centre|center|inv(?:estigator)?)?\s*(?:no\.?|number|#|:|-|_)?\s*([A-Za-z]{0,3}[-_]?\d+[A-Za-z]?)\b', t)
+    if not m:
+        return t
+    k = m.group(1).upper()
+    return re.sub(r'^(\D*?)[-_]?0+(?=\d)', r'\1', k)

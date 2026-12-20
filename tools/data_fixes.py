@@ -35,6 +35,8 @@ FINDER_EDIT = {
         'also_called': 'ICH-GCP certificate for the PI or site staff'},
     'Pre-study visit report': {
         'also_called': 'PSV, PSV report, site selection visit report, SSV report, site qualification visit report, SQV, SEV'},
+    'Site IP release': {
+        'also_called': 'Green light, regulatory green light, drug release form, green light form, site activation letter, site activation checklist'},
     'CTA amendment (CA)': {'also_called': 'CTA-A (Canada), C.05.008'},
     'CTA notification (CA)': {'also_called': 'CTA-N (Canada), C.05.007'},
 }
