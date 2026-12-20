@@ -19,14 +19,16 @@ Bundled data, in `references/`:
 
    ```bash
    python3 qc_check.py /path/to/export.xlsx --out study123
-   # options: --sheet NAME, --monthfirst (US dates like 03/04/2026 = 4 March),
+   # options: --sheet NAME, --monthfirst or --dayfirst (how to read 03/04/2026),
    #          --today YYYY-MM-DD, --num-col --doc-col --date-col --site-col
    #          --country-col --status-col --version-col --filed-col --name-col --id-col
    ```
 
    The script prints the columns it used. Check them; if one is wrong, run again with the matching `--...-col` option. An upload, created or expiry date is never used as the document date: if there is no document-date column, the date checks are skipped and the report says so.
 
-   Dates like 03/04/2026 are read day first unless you pass `--monthfirst`. The script looks at all the dates: if some only make sense month-first (01/13/2026) or the columns mix both, it says so. If it reports the dates as ambiguous, ask the person which way round they are.
+   Dates: the script reads 2026-03-10, 20260310, 10-Mar-2026, 10 March 2026, March 10, 2026, 10/03/2026 and Excel date numbers, and ignores a time of day or time zone after the date. For dates like 03/04/2026 it looks at all the dates first. If some only make sense month-first (01/13/2026) and none only day-first, it reads them all month-first and says so; otherwise it reads day first. `--monthfirst` or `--dayfirst` overrides this. If it reports the dates as ambiguous or mixed, ask the person which way round they are before you report any date issue.
+
+   "Site 101", "101" and "0101" count as the same site when looking for duplicates.
 
 3. It writes `study123_issues.csv` (spreadsheet row, document ID if there is one, document, artifact, check, severity, detail) and `study123_report.md`. Row numbers are the rows as the person sees them in Excel.
 
@@ -40,7 +42,7 @@ Bundled data, in `references/`:
 | Artifact name and number disagree | Medium | The artifact name column does not match the model's name for that number |
 | Possible misfile | High or Medium | The document name points clearly to a different artifact |
 | Date missing | High | No document date (the model's dating convention is shown) |
-| Date not valid | Medium | Unknown, partial or impossible date, or a format that is not recognised. Two-digit years up to next year are read as 20xx, later ones as 19xx (a CV dated 95 is 1995) |
+| Date not valid | Medium | Unknown, partial (Jun 2026) or impossible date, or a format that is not recognised. Two-digit years up to next year are read as 20xx, later ones as 19xx (a CV dated 95 is 1995) |
 | Date in the future | High (Low for artifacts the model dates by Effective Date, such as insurance and normal ranges) | Document date after today |
 | Dated after filing | Medium | Document date more than a day after the upload or filing date (not checked for Effective Date artifacts) |
 | Date implausible | Medium | Before 1990 |
@@ -67,5 +69,6 @@ The script reads the list, not the documents. It cannot check signatures, conten
 - Built on the CDISC TMF Reference Model v3.3.1 (11 Aug 2023), still CDISC's current release when this skill was last reviewed. CDISC plans to replace it with a new TMF Standard Model (expected in 2027) that changes the numbering and drops Core/Recommended. If the person works to a newer model or an older version, say that this skill uses v3.3.1 numbers.
 - Output is a first pass to help a person. It is not a validated tool, and it is not the filing, QC or inspection record.
 - Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
+- Script updated 20 December 2026: more date formats, US dates detected from the data, and the improved filing matcher for the misfile check.
 
 Source: CDISC TMF Reference Model v3.3.1, https://www.cdisc.org/tmf. Skills from https://tmfindex.com (not affiliated with or endorsed by CDISC).

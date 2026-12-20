@@ -25,7 +25,7 @@ Bundled data, in `references/`:
 
    The script prints which columns it used. If it picked the wrong ones (for example an owner column), run again with `--num-col`, `--name-col` and `--level-col`. A level column (Trial, Country, Site) helps place generic artifacts such as Filenote and is checked against the levels the model keeps each artifact at.
 
-3. It writes:
+4. It writes:
    - `acme_mapping.csv`: each row with the model artifact it maps to and how it matched:
      - *Same number and name* / *Same number, similar name*: the row uses the model's number and wording.
      - *Same number, a sub-artifact name*: the row is one of the model's sub-artifacts.
@@ -39,9 +39,9 @@ Bundled data, in `references/`:
 
    Only confirmed matches count an artifact as covered. A suggested, conflicting or combined row puts the artifact under "possibly covered, pending review", so a guess never hides a gap.
 
-4. Check every flagged row yourself before you hand the results over: read the model definition (grep `references/tmf_reference_model_v3.3.1.csv`) and correct the suggestion if it is wrong. Treat low-confidence suggestions as "no match" unless the definition clearly fits. Say how many you changed.
+5. Check every flagged row yourself before you hand the results over: read the model definition (grep `references/tmf_reference_model_v3.3.1.csv`) and correct the suggestion if it is wrong. Treat low-confidence suggestions as "no match" unless the definition clearly fits. Say how many you changed.
 
-5. Give the person a short summary: how many rows map cleanly, how many need a decision, and the Core artifacts with no row grouped by zone. Make clear that every mapping, including exact matches, is a proposal: a person who knows the organisation's TMF plan accepts or changes each row and records who decided and when. Offer the mapping as an Excel file if they want one.
+6. Give the person a short summary: how many rows map cleanly, how many need a decision, and the Core artifacts with no row grouped by zone. Make clear that every mapping, including exact matches, is a proposal: a person who knows the organisation's TMF plan accepts or changes each row and records who decided and when. Offer the mapping as an Excel file if they want one.
 
 ## How mappings work
 

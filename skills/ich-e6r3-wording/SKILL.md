@@ -1,6 +1,6 @@
 ---
 name: ich-e6r3-wording
-description: Update SOPs, TMF plans, work instructions and training text from ICH E6(R2) wording to ICH E6(R3) terms, such as trial participant instead of subject, essential records instead of essential documents, source records, service provider and computerised systems. Use when someone asks to bring a document in line with E6(R3), check it for old GCP terms, or explain what wording changed between E6(R2) and E6(R3).
+description: Update SOPs, TMF plans, work instructions and training text from ICH E6(R2) wording to ICH E6(R3) terms, such as trial participant instead of subject, essential records instead of essential documents, source records, service provider and computerised systems. Use when someone asks to bring a document in line with E6(R3), check it for old GCP terms, get a Word copy with the wording changes as tracked changes, or explain what wording changed between E6(R2) and E6(R3).
 ---
 
 # ICH E6(R3) Wording Updater
@@ -10,7 +10,7 @@ Finds E6(R2) wording in a document and suggests the E6(R3) term, sentence by sen
 Bundled files:
 
 - `references/term_map.csv`: the term changes, each with a pattern, the E6(R3) wording, the action (`replace` or `review`) and a note. AI-assisted summary of the sources below; check it against the guideline before relying on it.
-- `scripts/scan_terms.py`: scans .docx, .txt or .md files.
+- `scripts/scan_terms.py`: scans .docx, .txt or .md files. In Word files it reads the body, tables, headers, footers, footnotes and endnotes.
 
 ## Steps
 
@@ -19,10 +19,12 @@ Bundled files:
 
    ```bash
    python3 scripts/scan_terms.py /path/to/SOP-012.docx --out sop012
-   python3 scripts/scan_terms.py notes.md --out notes --apply     # .txt/.md: also writes a copy with the 'replace' rules applied
+   python3 scripts/scan_terms.py /path/to/SOP-012.docx --out sop012 --apply --author "Name of the reviewer"
    ```
 
-   With `--apply`, sentences that quote or cite a law or guideline, or that also have a `review` match, are left unchanged and listed in `notes_skipped.csv`.
+   `--apply` also writes a copy with the `replace` rules applied: `sop012_updated.docx` for a Word file, with every change as a tracked change (formatting kept) that the document owner accepts or rejects in Word, or `notes_updated.md` for text and Markdown. The original file is never changed. `--author` sets the name on the tracked changes.
+
+   Left unchanged and listed in `sop012_skipped.csv` for a person: sentences that quote or cite a law or guideline, sentences that also have a `review` match, and in Word files any words that cross a change of formatting, a link, a text box or an earlier tracked change.
 
    `sop012_terms.csv` lists every match: paragraph, text found, suggestion, action, the sentence around it and a note.
 
@@ -32,7 +34,7 @@ Bundled files:
    - Never change quoted legal text or citations. EU CTR Articles 57 and 58 and Directive 2005/28/EC still say "essential documents", and a citation of E6(R2) should keep the E6(R2) title.
 4. Give the result the way the person wants it:
    - a table of changes (paragraph, current text, proposed text, reason), or
-   - a revised document. For Word files, make the edits with tracked changes so the document owner can accept them; do not overwrite the original.
+   - a revised document. For Word files, give the `_updated.docx` from `--apply` together with the skipped list, and say how many changes are tracked and how many places still need a person. Make any `review` changes the person agrees to as tracked changes too; do not overwrite the original.
 5. Mention anything the terms alone do not cover. E6(R3) also changed the approach: critical to quality factors and risk proportionality, quality by design, data governance, sponsor oversight of service providers, computerised systems validation proportionate to risk, remote and electronic consent, and (Annex 2) decentralised and pragmatic elements and real-world data. An SOP may need new content, not just new words. Point these out; do not write new procedure content unless asked.
 
 ## Key changes (from the sources below)
@@ -73,6 +75,7 @@ Dates change: check the person's own region before quoting one. Sources: ICH (co
 
 - Output is a first pass to help a person, not a validated tool. The term map is an AI-assisted summary; check it against the guideline.
 - Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
+- Script updated 20 December 2026: Word copy with tracked changes; headers, footers and notes scanned.
 
 ## Sources (checked 18 December 2026)
 

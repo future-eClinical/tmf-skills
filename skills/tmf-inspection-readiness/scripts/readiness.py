@@ -15,10 +15,10 @@ Sites closed during an active study: --closed-sites (their 09 artifacts are chec
 Writes PREFIX_gaps.csv and PREFIX_gaps.md.
 """
 import argparse, csv, re
-from collections import defaultdict
+from collections import Counter, defaultdict
 import pathlib as _pl, sys as _sys
 _sys.path.insert(0, str(_pl.Path(__file__).resolve().parent))  # so 'python3 -I' finds tmf_lookup
-from tmf_lookup import load_model, read_table, find_column, norm_num
+from tmf_lookup import load_model, read_table, find_column, norm_num, site_key, country_key, EU_EEA_UK
 
 MILESTONES = {
     '01': 'First Country RA Approval', '02': 'Clinical Infrastructure Ready', '03': 'Site Live / Ready / Open for Enrollment',
@@ -31,14 +31,6 @@ STAGES = {'startup': {'01', '02'}, 'active': {'01', '02', '03', '04', '06', '11'
 PRIORITY = {'01.01.01', '01.01.03', '01.01.16', '03.01.01'}
 # Statuses that do not count as filed.
 NOT_FINAL = re.compile(r'(?i)draft|superseded|withdrawn|obsolete|rejected|returned|in progress|pending|awaiting|in review|in qc|qc fail|cancel|void|deleted|unclassified')
-US = {'us', 'usa', 'united states', 'united states of america'}
-EU_UK = {  # names and ISO codes of EU/EEA countries and the UK, where QP certification applies
-    'at', 'austria', 'be', 'belgium', 'bg', 'bulgaria', 'hr', 'croatia', 'cy', 'cyprus', 'cz', 'czechia', 'czech republic',
-    'dk', 'denmark', 'ee', 'estonia', 'fi', 'finland', 'fr', 'france', 'de', 'germany', 'gr', 'el', 'greece', 'hu', 'hungary',
-    'ie', 'ireland', 'it', 'italy', 'lv', 'latvia', 'lt', 'lithuania', 'lu', 'luxembourg', 'mt', 'malta', 'nl', 'netherlands',
-    'pl', 'poland', 'pt', 'portugal', 'ro', 'romania', 'sk', 'slovakia', 'si', 'slovenia', 'es', 'spain', 'se', 'sweden',
-    'is', 'iceland', 'li', 'liechtenstein', 'no', 'norway', 'gb', 'uk', 'united kingdom', 'great britain'}
-
 ap = argparse.ArgumentParser()
 ap.add_argument('export')
 ap.add_argument('--stage', required=True, choices=list(STAGES))
@@ -77,8 +69,9 @@ sites, countries, site_country = set(), set(), {}
 coded_sites, coded_countries = set(), set()
 excluded = 0
 for r in rows:
-    s = (r.get(sc) or '').strip() if sc else ''
-    c = (r.get(cc) or '').strip() if cc else ''
+    # 'Site 101', '101' and '0101' are one site; 'US', 'USA' and 'United States' one country.
+    s = site_key(r.get(sc) or '') if sc else ''
+    c = country_key(r.get(cc) or '') if cc else ''
     if s:
         sites.add(s)
         if c:
@@ -108,11 +101,16 @@ if a.sites:
     for line in open(a.sites, encoding='utf-8-sig'):
         bits = [b.strip() for b in line.split(',')]
         if bits and bits[0]:
-            expected_sites.append(bits[0])
+            if site_key(bits[0]).lower() in ('site', 'site number', 'site id', 'site no'):
+                continue   # header line
+            expected_sites.append(site_key(bits[0]))
             if len(bits) > 1 and bits[1]:
-                site_country.setdefault(bits[0], bits[1]); countries.add(bits[1])
+                site_country.setdefault(site_key(bits[0]), country_key(bits[1])); countries.add(country_key(bits[1]))
     sites |= set(expected_sites)
-closed_sites = {x.strip() for x in a.closed_sites.split(',') if x.strip()}
+closed_sites = {site_key(x) for x in a.closed_sites.split(',') if x.strip()}
+unknown_closed = sorted(closed_sites - sites)
+if unknown_closed:
+    print('Not in the export or site list, check the spelling: --closed-sites', ', '.join(unknown_closed))
 
 passed = STAGES[a.stage]
 want = {'Core'} | ({'Recommended'} if a.include_recommended else set())
@@ -124,9 +122,9 @@ def applies(art, level, where):
     n = art['artifact']
     if n == '05.02.08':   # Form FDA 1572: investigators under a US IND
         c = site_country.get(where, '')
-        return not c or c.lower() in US
+        return not c or c == 'United States'
     if n == '06.02.01' and level == 'Country':   # QP certification: EU/EEA and UK
-        return where.lower() in EU_UK
+        return where in EU_EEA_UK
     return True
 
 
@@ -199,6 +197,11 @@ if no_docs_sites or no_docs_countries:
     L += [f'- Country {c}: no document with an artifact number at country level' for c in no_docs_countries]
 if skipped:
     L += ['', f'Not checked as not applicable: ' + ', '.join(f"{x['artifact']} {x['artifact_name']}" for x in skipped) + '.']
+if gaps:
+    place = Counter((g[1], g[2]) for g in gaps)
+    L += ['', '## Gaps by place', '', 'Where the most is missing. A site or country far above the others is worth a look first.', '',
+          '| Level | Where | Artifacts with nothing filed |', '|---|---|---|']
+    L += [f'| {lv} | {wh} | {n} |' for (lv, wh), n in sorted(place.items(), key=lambda kv: (['Trial', 'Country', 'Site'].index(kv[0][0]), -kv[1], kv[0][1]))]
 L += ['', f'## Gaps by zone ({len(gaps)} artifact and place pairs)', '']
 byzone = defaultdict(list)
 for g in gaps:
@@ -222,4 +225,4 @@ if unknown:
     L += ['', f'## Not evaluated: milestone not recognised ({len(unknown)})', '']
     L += sorted({f"- {art['artifact']} {art['artifact_name']} ({level}; {m})" for art, level, m in unknown})
 open(f'{a.out}_gaps.md', 'w', encoding='utf-8').write('\n'.join(L) + '\n')
-print(f'{len(gaps)} gaps ({len({(g[0]["artifact"], g[1]) for g in gaps})} artifacts). Wrote {a.out}_gaps.csv and {a.out}_gaps.md')
+print(f'{len(countries)} countries and {len(sites)} sites. {len(gaps)} gaps ({len({(g[0]["artifact"], g[1]) for g in gaps})} artifacts). Wrote {a.out}_gaps.csv and {a.out}_gaps.md')

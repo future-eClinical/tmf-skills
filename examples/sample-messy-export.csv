@@ -1,0 +1,9 @@
+Name;Document Number;Classification;TMF Artifact;Study Site;Study Country;Status;Version;Document Date;Created Date;Expiration Date
+IMV Report Visit 3;VV-TMF-0001;Monitoring Visit Report;05.04.03;Site 101;United States;Approved;1.0;03/10/2026;03/20/2026 14:22;
+PI CV Dr X;VV-TMF-0002;Principal Investigator CV;05.02.04;101;US;Approved;1.0;15-Jan-2026;2026-01-20T10:00:00Z;
+Medical Licence Dr X;VV-TMF-0003;Principal Investigator CV;05.02.04;0101;USA;Approved;1.0;1/5/26;01/20/2026;
+Protocol v2;VV-TMF-0004;Protocol;02.01.02;;;Superseded;2.0;January 5, 2026;01/20/2026;
+Protocol v3;VV-TMF-0005;Protocol;2.1.2;;;Effective;3.0;2026-06-01 00:00:00;06/02/2026;
+DSUR 2026;VV-TMF-0006;DSUR;07.01.02;;;Approved;1.0;Jun 2026;06/02/2026;
+IRB approval;VV-TMF-0007;IRB Approval;04.01.02;102;Germany;Approved;1.0;20260301;03/02/2026;
+Lab normal ranges;VV-TMF-0008;Normal Ranges;08.01.04;102;DE;Approved;1.0;03/13/2026;03/14/2026;

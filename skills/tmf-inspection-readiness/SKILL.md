@@ -26,6 +26,7 @@ Bundled files:
    # stages: startup, active, dblock, closed
    # options: --closed-sites 101,104   sites already closed in an active study
    #          --sites sites.csv         the study's site list (site,country per line), so sites with nothing filed still show
+   #                                    (sites and countries may be written any way: "Site 101" or 0101, US or United States)
    #          --not-applicable na.txt   artifact numbers that do not apply to this study
    #          --product drug|device|both (default drug: device-only artifacts are skipped)
    #          --include-recommended, --sheet, --num-col, --site-col, --country-col, --level-col, --status-col
@@ -35,9 +36,9 @@ Bundled files:
    - sites and countries with no coded documents at all (ask for the study's site list with `--sites` so none are missed);
    - artifacts tied to "05 Significant Study Event" (only if that event happened) and those with no milestone in the model.
 
-   How it counts: rows with a non-final status (draft, superseded, in QC) do not count. A site's copy counts only for that site, not for the country or trial. Form FDA 1572 is only expected at US sites (when the country is known), QP certification only in EU/EEA countries and the UK. Close-out artifacts (milestone 09) are checked at stage `closed`, or for the sites given with `--closed-sites`.
+   How it counts: one site or country written several ways in the export ("Site 101", "101", "0101"; "US", "USA", "United States") is counted once. Rows with a non-final status (draft, superseded, in QC) do not count. A site's copy counts only for that site, not for the country or trial. Form FDA 1572 is only expected at US sites (when the country is known), QP certification only in EU/EEA countries and the UK. Close-out artifacts (milestone 09) are checked at stage `closed`, or for the sites given with `--closed-sites`.
 
-   Writes `study123_gaps.csv` and `study123_gaps.md`.
+   Writes `study123_gaps.csv` and `study123_gaps.md`. The report opens with a "Gaps by place" table (trial, each country, each site): a site or country far above the others is the place to look first, and often means its documents are filed under another site name or level rather than missing. Check that the countries and sites the script printed match the study before you read the gaps.
 
 4. **Sense-check the gaps.** Many gaps are expected: an artifact your organisation files under another number, documents held only in the site file, or something that does not apply (no committee, no device). Ask the person about large groups before calling them gaps, and drop the ones that do not apply.
 
@@ -62,5 +63,6 @@ Bundled files:
 - Built on the CDISC TMF Reference Model v3.3.1 (11 Aug 2023), still CDISC's current release when this skill was last reviewed. CDISC plans to replace it with a new TMF Standard Model (expected in 2027) that changes the numbering and drops Core/Recommended. If the person works to a newer model or an older version, say that this skill uses v3.3.1 numbers.
 - Output is a first pass to help a person. It is not a validated tool, and it is not the filing, QC or inspection record.
 - Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
+- Script updated 20 December 2026: sites and countries written in different ways are counted once; gaps by place table added.
 
 Source: CDISC TMF Reference Model v3.3.1, https://www.cdisc.org/tmf. Skills from https://tmfindex.com (not affiliated with or endorsed by CDISC).

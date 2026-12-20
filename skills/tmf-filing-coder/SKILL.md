@@ -10,7 +10,7 @@ Codes a document to the CDISC TMF Reference Model v3.3.1: Zone > Section > Artif
 Bundled data, in `references/`:
 
 - `tmf_reference_model_v3.3.1.csv`: all 250 artifacts of the model (11 Aug 2023) with definitions and sub-artifacts. The model is a Public Domain work, as stated in its Model Overview sheet. Label text from this file "From the model".
-- `record_finder.csv`: 586 everyday document names and what teams also call them, each pointed at an artifact, from the TMFIndex Record Finder. This list was written with AI and has not been reviewed by a person. Label anything you take from it "AI-generated (TMFIndex Record Finder)".
+- `record_finder.csv`: 590 everyday document names and what teams also call them, each pointed at an artifact, from the TMFIndex Record Finder. This list was written with AI and has not been reviewed by a person. Label anything you take from it "AI-generated (TMFIndex Record Finder)".
 
 ## How to code a document
 
@@ -23,7 +23,9 @@ Bundled data, in `references/`:
    python3 find_artifact.py --list names.txt --csv coded.csv      # one name per line
    ```
 
-   Each result shows the top candidates, a confidence (high, medium, low, none) and what it matched on. Names with an ambiguous abbreviation (CTA, PD, CA, RA) are never given high confidence, and the script says what the abbreviation can mean.
+   Each result shows the top candidates, a confidence (high, medium, low, none) and what it matched on. British and US spellings both work (licence, randomisation, enrolment). Names of people and study codes in a file name are ignored.
+
+   Confidence is never high when the name holds an ambiguous abbreviation (CTA, PD, CA, RA; the script says what it can mean), when a second artifact fits the name equally well (a randomisation list can be 06.03.01 or 11.02.03), when most of the words are unknown to the model, or when the name says "study" but the match is a site record (or the other way round). Treat medium as "probably, check the definition" and low as "a guess".
 
 2. Read the top candidates' definitions before answering. For anything with medium or low confidence, check the definition in `references/tmf_reference_model_v3.3.1.csv` (search it with grep) and decide which artifact fits.
 
@@ -40,6 +42,7 @@ Bundled data, in `references/`:
 ## Cases that often go wrong
 
 - **CTA** can mean the clinical trial agreement with the site (05.02.12) or the clinical trial application to a regulator (03.01.01). If the name does not say which, ask.
+- **An approved document is still that document.** "ICF v3 EC approved" is the consent form (02.02.03); the committee's approval letter is 04.01.02. The same goes for a protocol "approved by" a regulator.
 - **Who it was sent to decides the zone.** A submission or notification to a regulator is in Zone 03, to an ethics committee in Zone 04, to investigators or sites in 05.04.09. Safety: the report itself is 07.02.01 (SUSAR) or 07.02.02 (SAE report); sent to a regulator 03.03.01 (an IND safety report is a submission to FDA); to ethics 04.03.01; to investigators 05.04.09. Cover letters go with the submission they cover.
 - **Template or completed?** A blank form or template is filed with the plan or template artifact (for example 07.01.01 for SAE form templates); a completed form is filed as the record (07.02.02 for a completed SAE form).
 - **Sponsor or site staff?** Training and certificates for site staff are in Zone 05 (05.02.07, 05.03.03). Study-specific training of the sponsor or CRO team is 01.04.04; the model says each person's general training (such as a GCP certificate) belongs in the company learning system.
@@ -63,5 +66,6 @@ It does not check what is inside a document, approve filing, or replace an organ
 - Built on the CDISC TMF Reference Model v3.3.1 (11 Aug 2023), still CDISC's current release when this skill was last reviewed. CDISC plans to replace it with a new TMF Standard Model (expected in 2027) that changes the numbering and drops Core/Recommended. If the person works to a newer model or an older version, say that this skill uses v3.3.1 numbers.
 - Output is a first pass to help a person. It is not a validated tool, and it is not the filing, QC or inspection record.
 - Last reviewed: 18 December 2026 (AI-assisted expert review; see the repository README for the maintenance plan).
+- Matcher updated 20 December 2026: tested on 195 everyday document names (`tools/filing_regression.csv` in the repository); 193 come back right first time, the other two with the right artifact in the top three, and no wrong answer is given high confidence.
 
 Source: CDISC TMF Reference Model v3.3.1, https://www.cdisc.org/tmf. Skills from https://tmfindex.com (not affiliated with or endorsed by CDISC).
