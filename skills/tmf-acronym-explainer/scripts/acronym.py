@@ -31,6 +31,10 @@ def show(t):
         out += '\n  Filed in: ' + '; '.join(f"{n} {ART.get(n, '?')}" for n in t['filed_in'].split())
     if t['related']:
         out += f"\n  Related: {t['related']}"
+    if t.get('learn_more'):
+        out += f"\n  Learn more: {t['learn_more']}"
+    if t.get('source'):
+        out += f"\n  Source: {t['source']}"
     return out
 
 
